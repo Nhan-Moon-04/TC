@@ -454,7 +454,9 @@ function renderEmailsList() {
     const avatarColor = getAvatarColor(sender);
     const initials = getAvatarInitials(sender);
     const relTime = formatRelativeTime(mail.date_str, mail.timestamp);
-    const clip = mail.has_attachments ? `<span class="att-clip-icon" title="Có tệp đính kèm">📎</span>` : '';
+    const clip = mail.has_attachments
+      ? `<span class="att-clip-icon" title="Có tệp đính kèm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>`
+      : '';
     const starredCls = mail.is_starred ? 'starred' : '';
     const starChar = mail.is_starred ? '★' : '☆';
 
@@ -498,7 +500,7 @@ function renderDraftsList() {
     card.className = 'aerion-mail-card';
     card.innerHTML = `
       <div class="card-avatar-wrap">
-        <div class="aerion-avatar" style="background:#64748b">📝</div>
+        <div class="aerion-avatar" style="background:#64748b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
       </div>
       <div class="card-main-content">
         <div class="card-row-1">
@@ -620,13 +622,8 @@ function updateReaderBgButton() {
   const icon = $('reader-bg-icon');
   const label = $('reader-bg-label');
   if (!icon || !label) return;
-  if (state.readerDarkMode) {
-    icon.textContent = '🌙';
-    label.textContent = 'Nền tối';
-  } else {
-    icon.textContent = '☀️';
-    label.textContent = 'Nền sáng';
-  }
+  icon.classList.toggle('is-dark', !!state.readerDarkMode);
+  label.textContent = state.readerDarkMode ? 'Nền tối' : 'Nền sáng';
 }
 
 function renderEmailBody(detail) {
@@ -721,7 +718,7 @@ async function selectEmail(uid) {
       atts.forEach(att => {
         const chip = document.createElement('div');
         chip.className = 'att-chip-item';
-        chip.innerHTML = `<span>📎</span><span class="att-chip-name" title="${escapeHtml(att.filename)}">${escapeHtml(att.filename)}</span><span class="att-chip-size">${formatBytes(att.size)}</span><button class="btn-att-dl">Tải về</button>`;
+        chip.innerHTML = `<span class="att-clip-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span><span class="att-chip-name" title="${escapeHtml(att.filename)}">${escapeHtml(att.filename)}</span><span class="att-chip-size">${formatBytes(att.size)}</span><button class="btn-att-dl">Tải về</button>`;
         chip.querySelector('.btn-att-dl').addEventListener('click', () => downloadAttachment(uid, att.filename));
         attachmentsList.appendChild(chip);
       });
@@ -808,6 +805,8 @@ btnComposeSync.addEventListener('click', triggerSync);
 $('tb-refresh').addEventListener('click', triggerSync);
 $('topbar-search').addEventListener('input', e => {
   state.searchQuery = e.target.value.trim();
+  const listSearch = $('mail-search-input');
+  if (listSearch && listSearch.value !== e.target.value) listSearch.value = e.target.value;
   refreshEmailsList();
 });
 
@@ -837,10 +836,13 @@ $('tb-search-toggle').addEventListener('click', () => {
 });
 $('mail-search-input').addEventListener('input', e => {
   state.searchQuery = e.target.value.trim();
+  const topSearch = $('topbar-search');
+  if (topSearch && topSearch.value !== e.target.value) topSearch.value = e.target.value;
   refreshEmailsList();
 });
 $('btn-clear-search').addEventListener('click', () => {
   $('mail-search-input').value = '';
+  $('topbar-search').value = '';
   state.searchQuery = '';
   $('search-bar-row').classList.add('hidden');
   refreshEmailsList();
@@ -1041,7 +1043,7 @@ function renderComposeAttachments() {
   state.composeAttachments.forEach((f, idx) => {
     const chip = document.createElement('div');
     chip.className = 'compose-att-chip';
-    chip.innerHTML = `<span>📎</span><span>${escapeHtml(f.name)}</span><span style="color:var(--text-muted)">(${formatBytes(f.size)})</span><button type="button" class="compose-att-remove" title="Gỡ bỏ">×</button>`;
+    chip.innerHTML = `<span class="att-clip-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span><span>${escapeHtml(f.name)}</span><span style="color:var(--ink-muted)">(${formatBytes(f.size)})</span><button type="button" class="compose-att-remove" title="Gỡ bỏ">×</button>`;
     chip.querySelector('.compose-att-remove').addEventListener('click', () => {
       state.composeAttachments.splice(idx, 1);
       renderComposeAttachments();
@@ -1133,7 +1135,7 @@ $('btn-send-email').addEventListener('click', async () => {
     errDiv.classList.remove('hidden');
   } finally {
     btnSend.disabled = false;
-    btnSend.querySelector('.btn-text').textContent = 'Gửi Email';
+    btnSend.querySelector('.btn-text').textContent = 'Gửi email';
     btnSend.querySelector('.spinner').classList.add('hidden');
   }
 });
@@ -1143,9 +1145,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (!composeModal.classList.contains('hidden')) composeModal.classList.add('hidden');
     else if (!androidModal.classList.contains('hidden')) androidModal.classList.add('hidden');
+    return;
   }
   if (!mainScreen.classList.contains('active')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+  const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+  if (e.key === '/' && !inInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    $('topbar-search')?.focus();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
     e.preventDefault();
     openCompose();
   } else if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') || e.key === 'F5') {
