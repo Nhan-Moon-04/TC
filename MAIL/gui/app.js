@@ -221,6 +221,69 @@ document.querySelectorAll('.pywebview-drag-region').forEach(region => {
   });
 });
 
+// Kéo viền để resize cửa sổ không viền (8 hướng)
+document.querySelectorAll('.win-resize-handle[data-resize]').forEach(handle => {
+  handle.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.pywebview?.api?.start_window_resize?.(handle.dataset.resize);
+  });
+});
+
+// Kéo thanh chia giữa 3 cột (Sidebar ↔ Danh sách ↔ Nội dung) như Outlook
+(function setupPaneResizers() {
+  const DEFAULT_SIDEBAR = 220;
+  const DEFAULT_LIST = 340;
+  const rootStyle = document.documentElement.style;
+
+  const savedSidebar = parseInt(localStorage.getItem('aerion_sidebar_w') || '', 10);
+  const savedList = parseInt(localStorage.getItem('aerion_list_w') || '', 10);
+  if (savedSidebar >= 170 && savedSidebar <= 340) rootStyle.setProperty('--sidebar-w', `${savedSidebar}px`);
+  if (savedList >= 240 && savedList <= 600) rootStyle.setProperty('--list-w', `${savedList}px`);
+
+  function bindResizer(elId, cssVar, storageKey, minW, maxW, defaultW, getOriginX) {
+    const el = $(elId);
+    if (!el) return;
+
+    el.addEventListener('dblclick', () => {
+      rootStyle.setProperty(cssVar, `${defaultW}px`);
+      localStorage.setItem(storageKey, String(defaultW));
+    });
+
+    el.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.classList.add('dragging');
+      document.body.classList.add('is-resizing');
+
+      const onMove = ev => {
+        const raw = ev.clientX - getOriginX();
+        const clamped = Math.max(minW, Math.min(maxW, Math.round(raw)));
+        rootStyle.setProperty(cssVar, `${clamped}px`);
+      };
+
+      const onUp = () => {
+        el.classList.remove('dragging');
+        document.body.classList.remove('is-resizing');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        const current = parseInt(getComputedStyle(document.documentElement).getPropertyValue(cssVar), 10);
+        if (!Number.isNaN(current)) localStorage.setItem(storageKey, String(current));
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+  }
+
+  bindResizer('resizer-sidebar', '--sidebar-w', 'aerion_sidebar_w', 170, 320, DEFAULT_SIDEBAR, () => 0);
+  bindResizer('resizer-list', '--list-w', 'aerion_list_w', 240, 600, DEFAULT_LIST, () => {
+    const sidebar = document.querySelector('.aerion-sidebar');
+    return sidebar ? sidebar.getBoundingClientRect().right : DEFAULT_SIDEBAR;
+  });
+})();
+
 /* ─── Account Type Selector ──────────────────────────────────────────────── */
 accTypeBtns.forEach(btn => {
   btn.addEventListener('click', () => {
@@ -397,16 +460,22 @@ function showMainScreen(email) {
   refreshDrafts();
 }
 
-/* ─── Email List ─────────────────────────────────────────────────────────── */
-async function refreshEmailsList() {
+/* ─── Email List (with smart diff to minimize DOM churn) ────────────────── */
+let _lastListSig = '';
+async function refreshEmailsList(forceRender = false) {
   if (!window.pywebview?.api) return;
   try {
     if (state.currentFilter === 'drafts') {
+      _lastListSig = '';
       await refreshDrafts(true);
       return;
     }
-    const emails = await window.pywebview.api.get_emails(state.currentFilter, state.searchQuery);
-    state.emails = emails || [];
+    const emails = await window.pywebview.api.get_emails(state.currentFilter, state.searchQuery) || [];
+    const sig = `${state.currentFilter}|${state.searchQuery}|${state.selectedUid}|` +
+      emails.map(m => `${m.uid}:${m.is_read}:${m.is_starred}:${m.has_attachments}:${(m.snippet || '').length}`).join(',');
+    state.emails = emails;
+    if (!forceRender && sig === _lastListSig) return;
+    _lastListSig = sig;
     renderEmailsList();
   } catch (e) { console.error('refreshEmailsList:', e); }
 }
@@ -709,18 +778,46 @@ async function selectEmail(uid) {
     detailStar.textContent = isStarred ? '★' : '☆';
     detailStar.classList.toggle('starred', isStarred);
 
-    // Attachments
+    // Attachments (Outlook-style tiles + extension badge + virus scan open + context menu)
     const atts = detail.attachments || [];
     if (atts.length) {
       attachmentsSection.classList.remove('hidden');
       attachmentsCountTitle.textContent = atts.length;
       attachmentsList.innerHTML = '';
       atts.forEach(att => {
-        const chip = document.createElement('div');
-        chip.className = 'att-chip-item';
-        chip.innerHTML = `<span class="att-clip-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span><span class="att-chip-name" title="${escapeHtml(att.filename)}">${escapeHtml(att.filename)}</span><span class="att-chip-size">${formatBytes(att.size)}</span><button class="btn-att-dl">Tải về</button>`;
-        chip.querySelector('.btn-att-dl').addEventListener('click', () => downloadAttachment(uid, att.filename));
-        attachmentsList.appendChild(chip);
+        const meta = getAttachmentMeta(att.filename);
+        const card = document.createElement('div');
+        card.className = 'att-card';
+        card.title = `${att.filename} (${formatBytes(att.size)})\nDouble-click để quét virus & mở • Chuột phải để lưu`;
+        card.innerHTML = `
+          <div class="att-ext-badge ${meta.badgeClass}">${escapeHtml(meta.badgeText)}</div>
+          <div class="att-card-info">
+            <span class="att-chip-name">${escapeHtml(att.filename)}</span>
+            <div class="att-card-meta">
+              <span class="att-ext-pill">${escapeHtml(meta.extLabel)}</span>
+              <span>•</span>
+              <span>${formatBytes(att.size)}</span>
+            </div>
+          </div>
+          <button type="button" class="att-card-menu-btn" title="Tùy chọn tệp đính kèm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>`;
+
+        card.addEventListener('dblclick', e => {
+          e.preventDefault();
+          openAttachmentWithScan(uid, att.filename);
+        });
+        card.addEventListener('contextmenu', e => {
+          e.preventDefault();
+          openAttContextMenu(e.clientX, e.clientY, uid, att.filename);
+        });
+        card.querySelector('.att-card-menu-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          const rect = e.currentTarget.getBoundingClientRect();
+          openAttContextMenu(rect.right - 210, rect.bottom + 4, uid, att.filename);
+        });
+
+        attachmentsList.appendChild(card);
       });
     } else {
       attachmentsSection.classList.add('hidden');
@@ -758,7 +855,7 @@ async function toggleStarEmail(uid) {
     }
     updateStats();
     if (state.currentFilter === 'starred' && !starred) {
-      refreshEmailsList();
+      refreshEmailsList(true);
     }
   } catch (e) {}
 }
@@ -767,7 +864,71 @@ detailStar?.addEventListener('click', () => {
   if (state.selectedUid) toggleStarEmail(state.selectedUid);
 });
 
-/* ─── Download Attachment ────────────────────────────────────────────────── */
+/* ─── Outlook Attachments: Virus Scan, Open, Save As, Save All ──────────── */
+const RISKY_EXTS = new Set(['.exe','.bat','.cmd','.ps1','.vbs','.vbe','.js','.jse','.wsf','.wsh','.scr','.msi','.msp','.com','.pif','.hta','.lnk','.reg','.dll','.sys','.cpl','.jar']);
+
+function getAttachmentMeta(filename) {
+  const name = String(filename || '');
+  const idx = name.lastIndexOf('.');
+  const ext = idx > 0 ? name.slice(idx).toLowerCase() : '';
+  const extShort = ext ? ext.slice(1).toUpperCase().slice(0, 4) : 'FILE';
+  const extLabel = ext ? ext.toUpperCase() : 'TỆP';
+
+  let badgeClass = '';
+  if (RISKY_EXTS.has(ext)) badgeClass = 'ext-risk';
+  else if (['.xls','.xlsx','.xlsm','.csv'].includes(ext)) badgeClass = 'ext-xls';
+  else if (['.doc','.docx','.rtf','.odt'].includes(ext)) badgeClass = 'ext-doc';
+  else if (ext === '.pdf') badgeClass = 'ext-pdf';
+  else if (['.ppt','.pptx'].includes(ext)) badgeClass = 'ext-ppt';
+  else if (['.zip','.rar','.7z','.tar','.gz'].includes(ext)) badgeClass = 'ext-zip';
+  else if (['.png','.jpg','.jpeg','.gif','.webp','.bmp','.svg'].includes(ext)) badgeClass = 'ext-img';
+
+  return { ext, extLabel, badgeText: extShort, badgeClass };
+}
+
+async function openAttachmentWithScan(uid, filename, forceUnsafe = false) {
+  if (!window.pywebview?.api?.open_attachment) {
+    return downloadAttachment(uid, filename);
+  }
+  showToast(`🛡️ Đang kiểm tra virus và mở "${filename}"...`, 4500);
+  try {
+    const res = await window.pywebview.api.open_attachment(uid, filename, forceUnsafe);
+    if (res.success) {
+      showToast(`✅ Đã quét an toàn (${res.scan_engine || 'Security Guard'}) — đang mở "${filename}"`, 4000);
+    } else if (res.status === 'infected') {
+      alert(`CẢNH BÁO BẢO MẬT\n\n${res.reason}`);
+      showToast('⛔ Đã chặn mở tệp nhiễm mã độc!', 5000);
+    } else if (res.status === 'warning') {
+      const ok = confirm(`Cảnh báo an toàn tệp đính kèm:\n\n${res.reason}\n\nBạn có chắc chắn vẫn muốn mở "${filename}" không?`);
+      if (ok) await openAttachmentWithScan(uid, filename, true);
+    } else {
+      showToast(`❌ ${res.message || 'Không thể mở tệp'}`, 5000);
+    }
+  } catch (e) {
+    showToast(`❌ Lỗi: ${e.message}`, 5000);
+  }
+}
+
+async function saveAttachmentAs(uid, filename) {
+  if (!window.pywebview?.api?.save_attachment_as) return downloadAttachment(uid, filename);
+  try {
+    const res = await window.pywebview.api.save_attachment_as(uid, filename);
+    if (res.cancelled) return;
+    if (res.success) showToast(`✅ Đã lưu tại: ${res.path}`, 5500);
+    else showToast(`❌ Lỗi lưu tệp: ${res.message}`);
+  } catch (e) { showToast(`❌ Lỗi: ${e.message}`); }
+}
+
+async function saveAllAttachments(uid) {
+  if (!uid || !window.pywebview?.api?.save_all_attachments) return;
+  try {
+    const res = await window.pywebview.api.save_all_attachments(uid);
+    if (res.cancelled) return;
+    if (res.success) showToast(`✅ Đã lưu ${res.count} tệp vào: ${res.folder}`, 6000);
+    else showToast(`❌ Lỗi: ${res.message}`);
+  } catch (e) { showToast(`❌ Lỗi: ${e.message}`); }
+}
+
 async function downloadAttachment(uid, filename) {
   showToast(`📥 Đang tải "${filename}"...`);
   try {
@@ -776,6 +937,51 @@ async function downloadAttachment(uid, filename) {
     else showToast(`❌ Lỗi: ${res.message}`);
   } catch (e) { showToast(`❌ Lỗi: ${e.message}`); }
 }
+
+const attCtxMenu = $('att-context-menu');
+let _attCtxTarget = null;
+
+function closeAttContextMenu() {
+  if (attCtxMenu && !attCtxMenu.classList.contains('hidden')) {
+    attCtxMenu.classList.add('hidden');
+  }
+  _attCtxTarget = null;
+}
+
+function openAttContextMenu(x, y, uid, filename) {
+  if (!attCtxMenu) return;
+  _attCtxTarget = { uid, filename };
+  attCtxMenu.classList.remove('hidden');
+  const menuW = 220, menuH = 165;
+  const posX = Math.max(8, Math.min(window.innerWidth - menuW - 8, x));
+  const posY = Math.max(8, Math.min(window.innerHeight - menuH - 8, y));
+  attCtxMenu.style.left = `${posX}px`;
+  attCtxMenu.style.top = `${posY}px`;
+}
+
+attCtxMenu?.querySelectorAll('.att-ctx-item').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const target = _attCtxTarget;
+    const action = btn.dataset.attAction;
+    closeAttContextMenu();
+    if (!target) return;
+    if (action === 'open') openAttachmentWithScan(target.uid, target.filename);
+    else if (action === 'save-as') saveAttachmentAs(target.uid, target.filename);
+    else if (action === 'save-all') saveAllAttachments(target.uid);
+    else if (action === 'save-quick') downloadAttachment(target.uid, target.filename);
+  });
+});
+
+$('btn-save-all-att')?.addEventListener('click', () => {
+  if (state.selectedUid) saveAllAttachments(state.selectedUid);
+});
+
+document.addEventListener('click', e => {
+  if (attCtxMenu && !attCtxMenu.classList.contains('hidden') && !e.target.closest('#att-context-menu')) {
+    closeAttContextMenu();
+  }
+});
 
 /* ─── Sync ───────────────────────────────────────────────────────────────── */
 async function triggerSync() {
@@ -801,13 +1007,19 @@ async function triggerSync() {
   }
 }
 
+let _searchDebounce = null;
+function scheduleSearchRefresh() {
+  clearTimeout(_searchDebounce);
+  _searchDebounce = setTimeout(() => refreshEmailsList(true), 150);
+}
+
 btnComposeSync.addEventListener('click', triggerSync);
 $('tb-refresh').addEventListener('click', triggerSync);
 $('topbar-search').addEventListener('input', e => {
   state.searchQuery = e.target.value.trim();
   const listSearch = $('mail-search-input');
   if (listSearch && listSearch.value !== e.target.value) listSearch.value = e.target.value;
-  refreshEmailsList();
+  scheduleSearchRefresh();
 });
 
 /* ─── Folder navigation ──────────────────────────────────────────────────── */
@@ -824,7 +1036,7 @@ document.querySelectorAll('.folder-item').forEach(el => {
     el.classList.add('active');
     state.currentFilter = el.dataset.filter;
     currentFolderTitle.textContent = folderTitles[state.currentFilter] || state.currentFilter;
-    refreshEmailsList();
+    refreshEmailsList(true);
   });
 });
 
@@ -838,14 +1050,14 @@ $('mail-search-input').addEventListener('input', e => {
   state.searchQuery = e.target.value.trim();
   const topSearch = $('topbar-search');
   if (topSearch && topSearch.value !== e.target.value) topSearch.value = e.target.value;
-  refreshEmailsList();
+  scheduleSearchRefresh();
 });
 $('btn-clear-search').addEventListener('click', () => {
   $('mail-search-input').value = '';
   $('topbar-search').value = '';
   state.searchQuery = '';
   $('search-bar-row').classList.add('hidden');
-  refreshEmailsList();
+  refreshEmailsList(true);
 });
 
 /* ─── Reader Actions ─────────────────────────────────────────────────────── */
@@ -903,8 +1115,11 @@ $('btn-reader-delete').addEventListener('click', async () => {
     state.emails = state.emails.filter(m => m.uid !== state.selectedUid);
     state.selectedUid = null;
     state.currentDetail = null;
+    emailBodyIframe.onload = null;
+    emailBodyIframe.srcdoc = '';
     detailContent.classList.add('hidden');
     detailEmpty.classList.remove('hidden');
+    _lastListSig = '';
     renderEmailsList();
     updateStats();
     showToast('🗑️ Đã xóa email.');
@@ -915,6 +1130,7 @@ $('tb-mark-all-read').addEventListener('click', async () => {
   try {
     await window.pywebview.api.mark_all_read();
     state.emails.forEach(m => { m.is_read = 1; });
+    _lastListSig = '';
     renderEmailsList();
     await updateStats();
     showToast('✅ Đã đánh dấu tất cả là đã đọc.');
@@ -1025,7 +1241,11 @@ async function updateAccountInfo() {
 let _pollingTimer = null;
 function setupNetworkPolling() {
   if (_pollingTimer) return;
-  _pollingTimer = setInterval(updateNetworkStatus, 4000);
+  _pollingTimer = setInterval(() => {
+    if (!document.hidden && mainScreen.classList.contains('active')) {
+      updateNetworkStatus();
+    }
+  }, 8000);
 }
 
 /* ─── Compose Modal & Attachments ────────────────────────────────────────── */
@@ -1143,6 +1363,10 @@ $('btn-send-email').addEventListener('click', async () => {
 /* ─── Keyboard Shortcuts ─────────────────────────────────────────────────── */
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (attCtxMenu && !attCtxMenu.classList.contains('hidden')) {
+      closeAttContextMenu();
+      return;
+    }
     if (!composeModal.classList.contains('hidden')) composeModal.classList.add('hidden');
     else if (!androidModal.classList.contains('hidden')) androidModal.classList.add('hidden');
     return;

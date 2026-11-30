@@ -389,29 +389,45 @@ class HiepLoiImapClient:
             "attachments": attachments
         }
 
-    def download_attachment(self, uid: int, filename: str, target_dir: str = "", mailbox: str = "INBOX") -> Tuple[bool, str]:
+    @staticmethod
+    def _sanitize_filename(filename: str) -> str:
+        safe_name = "".join(c for c in (filename or "") if c.isalnum() or c in " ._-()[],+")
+        return safe_name.strip() or "downloaded_file.bin"
+
+    def download_attachment(
+        self,
+        uid: int,
+        filename: str,
+        target_dir: str = "",
+        mailbox: str = "INBOX",
+        target_file_path: Optional[str] = None,
+        overwrite: bool = False
+    ) -> Tuple[bool, str]:
         """Tải file đính kèm cụ thể về máy tính"""
         if not self.client:
             raise Exception("Chưa kết nối IMAP")
-            
-        if not target_dir:
-            target_dir = str(Path.home() / "Downloads")
-        Path(target_dir).mkdir(parents=True, exist_ok=True)
-        
+
+        if not target_file_path:
+            if not target_dir:
+                target_dir = str(Path.home() / "Downloads")
+            Path(target_dir).mkdir(parents=True, exist_ok=True)
+        else:
+            Path(target_file_path).parent.mkdir(parents=True, exist_ok=True)
+
         self.client.select(mailbox, readonly=True)
         status, msg_data = self.client.uid("fetch", str(uid), "(RFC822)")
         if status != "OK" or not msg_data:
             return False, "Không tìm thấy email trên máy chủ"
-            
+
         raw_email = None
         for part in msg_data:
             if isinstance(part, tuple) and len(part) > 1:
                 raw_email = part[1]
                 break
-                
+
         if not raw_email:
             return False, "Không lấy được nội dung email"
-            
+
         msg = email.message_from_bytes(raw_email)
         for part in msg.walk():
             part_filename = part.get_filename()
@@ -420,22 +436,77 @@ class HiepLoiImapClient:
                 if part_filename == filename:
                     payload = part.get_payload(decode=True)
                     if payload is not None:
-                        # Lưu file an toàn
-                        safe_name = "".join(c for c in filename if c.isalnum() or c in " ._-()[]")
-                        if not safe_name:
-                            safe_name = "downloaded_file.bin"
-                        save_path = Path(target_dir) / safe_name
-                        
-                        # Tránh ghi đè nếu trùng tên
-                        counter = 1
-                        stem = save_path.stem
-                        suffix = save_path.suffix
-                        while save_path.exists():
-                            save_path = Path(target_dir) / f"{stem}_{counter}{suffix}"
-                            counter += 1
-                            
+                        if target_file_path:
+                            save_path = Path(target_file_path)
+                        else:
+                            save_path = Path(target_dir) / self._sanitize_filename(filename)
+                            if not overwrite:
+                                counter = 1
+                                stem = save_path.stem
+                                suffix = save_path.suffix
+                                while save_path.exists():
+                                    save_path = Path(target_dir) / f"{stem}_{counter}{suffix}"
+                                    counter += 1
+
                         with open(save_path, "wb") as f:
                             f.write(payload)
                         return True, str(save_path)
-                        
+
         return False, f"Không tìm thấy tệp '{filename}' trong email"
+
+    def download_all_attachments(self, uid: int, target_dir: str, mailbox: str = "INBOX") -> Tuple[bool, List[str], str]:
+        """Tải toàn bộ tệp đính kèm của một email trong 1 lần fetch IMAP"""
+        if not self.client:
+            return False, [], "Chưa kết nối IMAP"
+
+        Path(target_dir).mkdir(parents=True, exist_ok=True)
+        self.client.select(mailbox, readonly=True)
+        status, msg_data = self.client.uid("fetch", str(uid), "(RFC822)")
+        if status != "OK" or not msg_data:
+            return False, [], "Không tìm thấy email trên máy chủ"
+
+        raw_email = None
+        for part in msg_data:
+            if isinstance(part, tuple) and len(part) > 1:
+                raw_email = part[1]
+                break
+
+        if not raw_email:
+            return False, [], "Không lấy được nội dung email"
+
+        msg = email.message_from_bytes(raw_email)
+        saved_paths: List[str] = []
+        for part in msg.walk():
+            if part.is_multipart():
+                continue
+            disp = str(part.get("Content-Disposition") or "").lower()
+            cid = str(part.get("Content-ID") or "").strip()
+            ctype = part.get_content_type()
+            part_filename = part.get_filename()
+            if part_filename:
+                part_filename = decode_mime_header(part_filename)
+
+            is_inline_cid = bool(cid) and ctype.startswith("image/") and "attachment" not in disp
+            is_att = (not is_inline_cid) and (bool(part_filename) or "attachment" in disp)
+            if not is_att:
+                continue
+
+            payload = part.get_payload(decode=True)
+            if payload is None:
+                continue
+
+            fname = self._sanitize_filename(part_filename or f"attachment_{len(saved_paths)+1}.bin")
+            save_path = Path(target_dir) / fname
+            counter = 1
+            stem, suffix = save_path.stem, save_path.suffix
+            while save_path.exists():
+                save_path = Path(target_dir) / f"{stem}_{counter}{suffix}"
+                counter += 1
+
+            with open(save_path, "wb") as f:
+                f.write(payload)
+            saved_paths.append(str(save_path))
+
+        if not saved_paths:
+            return False, [], "Không tìm thấy tệp đính kèm nào"
+        return True, saved_paths, ""

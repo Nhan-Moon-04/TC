@@ -34,6 +34,7 @@ id detail_tv_date
 id detail_tv_email
 id detail_tv_sender
 id detail_tv_subject
+id detail_webview_body
 id et_manual_ip
 id et_search_inbox
 id folder_attachments

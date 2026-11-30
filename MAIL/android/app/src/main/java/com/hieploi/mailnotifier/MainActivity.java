@@ -21,6 +21,8 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -65,7 +67,7 @@ public class MainActivity extends Activity {
     private EditText etManualIp;
 
     // Folders
-    private LinearLayout folderInbox, folderUnread, folderAttachments, folderDrafts;
+    private LinearLayout folderInbox, folderUnread, folderAttachments, folderDrafts, folderStarred;
     private TextView tvFolderInboxCount, tvFolderUnreadCount;
 
     // ── Data ──────────────────────────────────────────────────────────────────
@@ -154,6 +156,7 @@ public class MainActivity extends Activity {
         folderUnread      = findViewById(R.id.folder_unread);
         folderAttachments = findViewById(R.id.folder_attachments);
         folderDrafts      = findViewById(R.id.folder_drafts);
+        folderStarred     = findViewById(R.id.folder_starred);
         tvFolderInboxCount  = findViewById(R.id.tv_folder_inbox_count);
         tvFolderUnreadCount = findViewById(R.id.tv_folder_unread_count);
 
@@ -243,17 +246,15 @@ public class MainActivity extends Activity {
             currentFilter = filter;
             fetchEmailsFromPc(filter);
         }
-        int activeBg   = Color.parseColor("#1A2E4A");
-        int activeText = Color.parseColor("#FF6B35");
-        int normalBg   = Color.parseColor("#263146");
-        int normalText = Color.parseColor("#64748B");
+        int activeText = Color.parseColor("#EA5E28");
+        int normalText = Color.parseColor("#9CA3B0");
 
-        chipFilterAll.setBackgroundColor(filter.equals("all") ? activeBg : normalBg);
-        chipFilterAll.setTextColor(filter.equals("all") ? activeText : normalText);
-        chipFilterUnread.setBackgroundColor(filter.equals("unread") ? activeBg : normalBg);
-        chipFilterUnread.setTextColor(filter.equals("unread") ? activeText : normalText);
-        chipFilterAtt.setBackgroundColor(filter.equals("attachments") ? activeBg : normalBg);
-        chipFilterAtt.setTextColor(filter.equals("attachments") ? activeText : normalText);
+        chipFilterAll.setBackgroundResource("all".equals(filter) ? R.drawable.shape_chip_active : R.drawable.shape_chip_normal);
+        chipFilterAll.setTextColor("all".equals(filter) ? activeText : normalText);
+        chipFilterUnread.setBackgroundResource("unread".equals(filter) ? R.drawable.shape_chip_active : R.drawable.shape_chip_normal);
+        chipFilterUnread.setTextColor("unread".equals(filter) ? activeText : normalText);
+        chipFilterAtt.setBackgroundResource("attachments".equals(filter) ? R.drawable.shape_chip_active : R.drawable.shape_chip_normal);
+        chipFilterAtt.setTextColor("attachments".equals(filter) ? activeText : normalText);
     }
 
     private void applyFilterAndSearch() {
@@ -262,6 +263,7 @@ public class MainActivity extends Activity {
             boolean matchFilter = true;
             if ("unread".equals(currentFilter))       matchFilter = m.optInt("is_read", 0) == 0;
             else if ("attachments".equals(currentFilter)) matchFilter = m.optBoolean("has_attachments", false);
+            else if ("starred".equals(currentFilter)) matchFilter = m.optInt("is_starred", 0) == 1;
 
             boolean matchSearch = true;
             if (!currentSearch.isEmpty()) {
@@ -279,6 +281,7 @@ public class MainActivity extends Activity {
         if (folderInbox != null) folderInbox.setOnClickListener(v -> { switchTab(0); selectFilter("all"); });
         if (folderUnread != null) folderUnread.setOnClickListener(v -> { switchTab(0); selectFilter("unread"); });
         if (folderAttachments != null) folderAttachments.setOnClickListener(v -> { switchTab(0); selectFilter("attachments"); });
+        if (folderStarred != null) folderStarred.setOnClickListener(v -> { switchTab(0); selectFilter("starred"); });
         if (folderDrafts != null) folderDrafts.setOnClickListener(v ->
                 Toast.makeText(this, "Thư nháp xem trên máy tính (EXE)", Toast.LENGTH_SHORT).show());
     }
@@ -401,12 +404,21 @@ public class MainActivity extends Activity {
         TextView tvEmail   = dialogView.findViewById(R.id.detail_tv_email);
         TextView tvDate    = dialogView.findViewById(R.id.detail_tv_date);
         TextView tvAvatar  = dialogView.findViewById(R.id.detail_tv_avatar);
+        WebView  wvBody    = dialogView.findViewById(R.id.detail_webview_body);
         TextView tvBody    = dialogView.findViewById(R.id.detail_tv_body);
         View boxAtt        = dialogView.findViewById(R.id.detail_box_attachments);
         TextView tvAttCount= dialogView.findViewById(R.id.detail_tv_att_count);
         LinearLayout layoutAttList = dialogView.findViewById(R.id.detail_layout_att_list);
         Button btnReply    = dialogView.findViewById(R.id.detail_btn_reply);
         Button btnFwd      = dialogView.findViewById(R.id.detail_btn_forward);
+
+        if (wvBody != null) {
+            WebSettings ws = wvBody.getSettings();
+            ws.setJavaScriptEnabled(false);
+            ws.setLoadWithOverviewMode(true);
+            ws.setUseWideViewPort(false);
+            wvBody.setBackgroundColor(Color.WHITE);
+        }
 
         tvSubject.setText(subject);
         tvSender.setText(sender);
@@ -426,6 +438,14 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Đóng", null)
                 .create();
         dialog.show();
+
+        // Cập nhật trạng thái đã đọc ngay trên UI Android
+        if (mail.optInt("is_read", 0) == 0) {
+            try { mail.put("is_read", 1); } catch (Exception ignored) {}
+            if (unreadEmails > 0) unreadEmails--;
+            applyFilterAndSearch();
+            updateFolderCounts();
+        }
 
         // Reply & Forward
         if (btnReply != null) btnReply.setOnClickListener(v -> {
@@ -449,15 +469,28 @@ public class MainActivity extends Activity {
                     if (!response.isSuccessful() || response.body() == null) return;
                     try {
                         JSONObject detail = new JSONObject(response.body().string());
+                        String html = detail.optString("html_body", "");
                         String text = detail.optString("text_body", "");
                         if (text.isEmpty()) text = detail.optString("snippet", "(Không có nội dung)");
+                        final String finalHtml = html;
                         final String finalBody = text;
                         final JSONArray atts = detail.optJSONArray("attachments");
                         runOnUiThread(() -> {
-                            tvBody.setText(finalBody);
+                            if (wvBody != null && !finalHtml.isEmpty()) {
+                                wvBody.setVisibility(View.VISIBLE);
+                                tvBody.setVisibility(View.GONE);
+                                String styledHtml = "<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+                                        + "<style>body{background:#ffffff;color:#1e293b;margin:0;padding:14px;font-family:sans-serif;font-size:14px;line-height:1.55;word-wrap:break-word}img{max-width:100%;height:auto}table{max-width:100%!important}</style>"
+                                        + "</head><body>" + finalHtml + "</body></html>";
+                                wvBody.loadDataWithBaseURL(null, styledHtml, "text/html", "UTF-8", null);
+                            } else {
+                                if (wvBody != null) wvBody.setVisibility(View.GONE);
+                                tvBody.setVisibility(View.VISIBLE);
+                                tvBody.setText(finalBody);
+                            }
                             if (atts != null && atts.length() > 0) {
                                 boxAtt.setVisibility(View.VISIBLE);
-                                tvAttCount.setText("📎 " + atts.length() + " tệp đính kèm:");
+                                tvAttCount.setText("Tệp đính kèm (" + atts.length() + "):");
                                 layoutAttList.removeAllViews();
                                 for (int i = 0; i < atts.length(); i++) {
                                     JSONObject att = atts.optJSONObject(i);
@@ -471,8 +504,8 @@ public class MainActivity extends Activity {
 
                                     TextView tvFile = new TextView(MainActivity.this);
                                     tvFile.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-                                    tvFile.setText("📄 " + fname + " (" + formatBytes(size) + ")");
-                                    tvFile.setTextColor(Color.parseColor("#CBD5E1"));
+                                    tvFile.setText(fname + " (" + formatBytes(size) + ")");
+                                    tvFile.setTextColor(Color.parseColor("#ECEEF2"));
                                     tvFile.setTextSize(12f);
                                     row.addView(tvFile);
 
@@ -480,8 +513,8 @@ public class MainActivity extends Activity {
                                     btnDl.setText("Tải về");
                                     btnDl.setTextSize(11f);
                                     btnDl.setTextColor(Color.WHITE);
-                                    btnDl.setBackgroundColor(Color.parseColor("#FF6B35"));
-                                    btnDl.setPadding(16, 0, 16, 0);
+                                    btnDl.setBackgroundResource(R.drawable.shape_btn_primary);
+                                    btnDl.setPadding(20, 0, 20, 0);
                                     btnDl.setOnClickListener(vv -> downloadFile(uid, fname));
                                     row.addView(btnDl);
                                     layoutAttList.addView(row);
@@ -760,10 +793,10 @@ public class MainActivity extends Activity {
             boolean isUnread = mail.optInt("is_read", 0) == 0;
 
             tvSender.setText(sender);
-            tvSender.setTextColor(isUnread ? Color.parseColor("#F1F5F9") : Color.parseColor("#94A3B8"));
+            tvSender.setTextColor(isUnread ? Color.parseColor("#ECEEF2") : Color.parseColor("#9CA3B0"));
             tvSender.setTypeface(null, isUnread ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             tvSubject.setText(subject);
-            tvSubject.setTextColor(isUnread ? Color.parseColor("#CBD5E1") : Color.parseColor("#64748B"));
+            tvSubject.setTextColor(isUnread ? Color.parseColor("#ECEEF2") : Color.parseColor("#6B7280"));
             tvSnippet.setText(snippet);
             tvTime.setText(dateStr.length() > 5 ? dateStr.substring(dateStr.length() - 5) : dateStr);
             tvClip.setVisibility(hasAtt ? View.VISIBLE : View.GONE);
@@ -779,7 +812,7 @@ public class MainActivity extends Activity {
             tvAvatar.setBackground(bg);
 
             // Row bg
-            convertView.setBackgroundColor(isUnread ? Color.parseColor("#121F30") : Color.parseColor("#0F172A"));
+            convertView.setBackgroundColor(isUnread ? Color.parseColor("#181B22") : Color.parseColor("#111318"));
 
             return convertView;
         }

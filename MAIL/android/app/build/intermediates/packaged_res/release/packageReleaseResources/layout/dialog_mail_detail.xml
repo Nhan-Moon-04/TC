@@ -1,151 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="#1E293B">
+    android:background="#161920">
 
-    <!-- Header with avatar + sender info -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="18dp"
-        android:background="#263146">
-
-        <TextView
-            android:id="@+id/detail_tv_avatar"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:text="H"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:gravity="center"
-            android:background="@drawable/shape_avatar"
-            android:layout_marginEnd="14dp"/>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/detail_tv_sender"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Người gửi"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#F1F5F9"/>
-
-            <TextView
-                android:id="@+id/detail_tv_email"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="email@domain.com"
-                android:textSize="12sp"
-                android:textColor="#64748B"
-                android:layout_marginTop="2dp"/>
-
-            <TextView
-                android:id="@+id/detail_tv_date"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ngày giờ"
-                android:textSize="11sp"
-                android:textColor="#475569"
-                android:layout_marginTop="1dp"/>
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Subject -->
-    <TextView
-        android:id="@+id/detail_tv_subject"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Tiêu đề email"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:textColor="#F1F5F9"
-        android:padding="18dp"
-        android:paddingBottom="10dp"
-        android:background="#1E293B"/>
-
-    <!-- Divider -->
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#334155"/>
-
-    <!-- Body text -->
-    <TextView
-        android:id="@+id/detail_tv_body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Đang tải nội dung..."
-        android:textSize="13sp"
-        android:textColor="#CBD5E1"
-        android:padding="18dp"
-        android:lineSpacingExtra="5dp"
-        android:minHeight="120dp"/>
-
-    <!-- Attachments section -->
-    <LinearLayout
-        android:id="@+id/detail_box_attachments"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:visibility="gone"
-        android:padding="18dp"
-        android:paddingTop="12dp"
-        android:background="#1A2E4A">
+        android:background="#161920">
 
-        <TextView
-            android:id="@+id/detail_tv_att_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="📎 Tệp đính kèm:"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
-            android:textColor="#FF6B35"
-            android:layout_marginBottom="8dp"/>
-
+        <!-- Header with avatar + sender info -->
         <LinearLayout
-            android:id="@+id/detail_layout_att_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:background="#1E222B">
+
+            <TextView
+                android:id="@+id/detail_tv_avatar"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:text="H"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:gravity="center"
+                android:background="@drawable/shape_avatar"
+                android:layout_marginEnd="12dp"/>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/detail_tv_sender"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Người gửi"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#ECEEF2"/>
+
+                <TextView
+                    android:id="@+id/detail_tv_email"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="email@domain.com"
+                    android:textSize="12sp"
+                    android:textColor="#9CA3B0"
+                    android:layout_marginTop="1dp"/>
+
+                <TextView
+                    android:id="@+id/detail_tv_date"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ngày giờ"
+                    android:textSize="11.5sp"
+                    android:textColor="#6B7280"
+                    android:layout_marginTop="2dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Subject -->
+        <TextView
+            android:id="@+id/detail_tv_subject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tiêu đề email"
+            android:textSize="15.5sp"
+            android:textStyle="bold"
+            android:textColor="#ECEEF2"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp"
+            android:background="#161920"/>
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#252A35"/>
+
+        <!-- Attachments section (above body like Outlook) -->
+        <LinearLayout
+            android:id="@+id/detail_box_attachments"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:padding="14dp"
+            android:background="#1B1F28">
+
+            <TextView
+                android:id="@+id/detail_tv_att_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tệp đính kèm:"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#EA5E28"
+                android:layout_marginBottom="6dp"/>
+
+            <LinearLayout
+                android:id="@+id/detail_layout_att_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+        </LinearLayout>
+
+        <!-- HTML WebView body (nền sáng rõ nét như Outlook) -->
+        <WebView
+            android:id="@+id/detail_webview_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"/>
+
+        <!-- Plain text fallback -->
+        <TextView
+            android:id="@+id/detail_tv_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Đang tải nội dung..."
+            android:textSize="13sp"
+            android:textColor="#ECEEF2"
+            android:padding="16dp"
+            android:lineSpacingExtra="5dp"
+            android:minHeight="120dp"/>
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#252A35"/>
+
+        <!-- Action buttons -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="14dp"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/detail_btn_reply"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Trả lời"
+                android:textSize="12.5sp"
+                android:textColor="#EA5E28"
+                android:background="@drawable/shape_btn_outline"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/detail_btn_forward"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Chuyển tiếp"
+                android:textSize="12.5sp"
+                android:textColor="#ECEEF2"
+                android:background="@drawable/shape_icon_bg_subtle"/>
+        </LinearLayout>
+
     </LinearLayout>
-
-    <!-- Action buttons -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:padding="16dp"
-        android:paddingTop="10dp"
-        android:gravity="center_vertical">
-
-        <Button
-            android:id="@+id/detail_btn_reply"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:text="↩ Trả lời"
-            android:textSize="12sp"
-            android:textColor="#FF6B35"
-            android:background="@drawable/shape_btn_outline"
-            android:layout_marginEnd="8dp"/>
-
-        <Button
-            android:id="@+id/detail_btn_forward"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:text="↪ Chuyển tiếp"
-            android:textSize="12sp"
-            android:textColor="#94A3B8"
-            android:background="@drawable/shape_icon_bg_subtle"/>
-    </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

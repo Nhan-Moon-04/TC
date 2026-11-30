@@ -10,6 +10,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="aerion-theme">
+  <!-- Viền kéo resize cửa sổ không viền (8 hướng) -->
+  <div class="win-resize-layer" aria-hidden="true">
+    <div class="win-resize-handle resize-n" data-resize="n"></div>
+    <div class="win-resize-handle resize-s" data-resize="s"></div>
+    <div class="win-resize-handle resize-e" data-resize="e"></div>
+    <div class="win-resize-handle resize-w" data-resize="w"></div>
+    <div class="win-resize-handle resize-ne" data-resize="ne"></div>
+    <div class="win-resize-handle resize-nw" data-resize="nw"></div>
+    <div class="win-resize-handle resize-se" data-resize="se"></div>
+    <div class="win-resize-handle resize-sw" data-resize="sw"></div>
+  </div>
 
   <!-- ══════════════════ MÀN HÌNH ĐĂNG NHẬP ══════════════════ -->
   <div id="login-screen" class="screen active">
@@ -371,6 +382,8 @@
         </div>
       </aside>
 
+      <div class="pane-resizer" id="resizer-sidebar" title="Kéo để chỉnh độ rộng sidebar (double-click đặt lại)"></div>
+
       <!-- Cột 2: Danh sách Email -->
       <section class="aerion-mail-list-panel">
         <div class="list-toolbar-header">
@@ -416,6 +429,8 @@
           </div>
         </div>
       </section>
+
+      <div class="pane-resizer" id="resizer-list" title="Kéo để chỉnh độ rộng danh sách thư (double-click đặt lại)"></div>
 
       <!-- Cột 3: Chi tiết Email -->
       <section class="aerion-reader-panel" id="mail-detail">
@@ -488,11 +503,15 @@
           </div>
 
           <div id="attachments-section" class="reader-attachments-bar hidden">
-            <div class="att-bar-title">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-              </svg>
-              <span>Tệp đính kèm (<span id="attachments-count-title">0</span>)</span>
+            <div class="att-bar-header">
+              <div class="att-bar-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <span>Tệp đính kèm (<span id="attachments-count-title">0</span>)</span>
+                <span class="att-bar-hint">Double-click để quét virus &amp; mở • Chuột phải để lưu</span>
+              </div>
+              <button type="button" id="btn-save-all-att" class="btn-att-save-all" title="Lưu tất cả tệp đính kèm">Lưu tất cả</button>
             </div>
             <div id="attachments-list" class="att-chips-list"></div>
           </div>
@@ -699,6 +718,27 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- Menu chuột phải tệp đính kèm (kiểu Outlook PC) -->
+  <div id="att-context-menu" class="att-context-menu hidden" role="menu">
+    <button type="button" class="att-ctx-item" data-att-action="open">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <span>Mở tệp (Quét virus)</span>
+    </button>
+    <div class="att-ctx-sep"></div>
+    <button type="button" class="att-ctx-item" data-att-action="save-as">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>Lưu thành... (Save As)</span>
+    </button>
+    <button type="button" class="att-ctx-item" data-att-action="save-all">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Lưu tất cả tệp... (Save All)</span>
+    </button>
+    <button type="button" class="att-ctx-item" data-att-action="save-quick">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+      <span>Lưu nhanh vào Downloads</span>
+    </button>
   </div>
 
   <div id="toast" class="toast hidden"></div>

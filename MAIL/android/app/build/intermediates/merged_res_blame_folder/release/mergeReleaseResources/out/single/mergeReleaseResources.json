@@ -1,27 +1,11 @@
 [
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/mipmap-hdpi_ic_launcher.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/mipmap-hdpi/ic_launcher.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\mipmap-xxhdpi_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\mipmap-xxhdpi\\ic_launcher.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/mipmap-xxhdpi_ic_launcher.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/mipmap-xxhdpi/ic_launcher.xml"
-    },
-    {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_unread_dot.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_unread_dot.xml"
-    },
-    {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/mipmap-xxxhdpi_ic_launcher.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/mipmap-xxxhdpi/ic_launcher.xml"
-    },
-    {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_avatar.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_avatar.xml"
-    },
-    {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/mipmap-xhdpi_ic_launcher.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/mipmap-xhdpi/ic_launcher.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_chip_active.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_chip_active.xml"
     },
     {
         "merged": "com.hieploi.mailnotifier.app-release-4:/layout_activity_main.xml.flat",
@@ -36,40 +20,36 @@
         "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_card.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_icon_bg_subtle.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_icon_bg_subtle.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_compose_btn.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_compose_btn.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_chip_normal.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_chip_normal.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_scrollbar_thumb.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\scrollbar_thumb.xml"
     },
     {
         "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_btn_primary.xml.flat",
         "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_btn_primary.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_scrollbar_thumb.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/scrollbar_thumb.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_card.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_card.xml"
     },
     {
         "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_search_bg.xml.flat",
         "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_search_bg.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_icon_bg.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_icon_bg.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_btn_outline.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_btn_outline.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/ic_launcher_foreground.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\mipmap-xxxhdpi_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\mipmap-xxxhdpi\\ic_launcher.xml"
     },
     {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_ic_launcher_background.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/ic_launcher_background.xml"
-    },
-    {
-        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_compose_btn.xml.flat",
-        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_compose_btn.xml"
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_btn_primary.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_btn_primary.xml"
     },
     {
         "merged": "com.hieploi.mailnotifier.app-release-4:/layout_dialog_mail_detail.xml.flat",
@@ -82,5 +62,77 @@
     {
         "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_chip_active.xml.flat",
         "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_chip_active.xml"
+    },
+    {
+        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_unread_dot.xml.flat",
+        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_unread_dot.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_unread_dot.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_unread_dot.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_ic_launcher_background.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\ic_launcher_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_icon_bg.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_icon_bg.xml"
+    },
+    {
+        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_icon_bg_subtle.xml.flat",
+        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_icon_bg_subtle.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\layout_item_email.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\layout\\item_email.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_search_bg.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_search_bg.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_avatar.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_avatar.xml"
+    },
+    {
+        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_chip_normal.xml.flat",
+        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_chip_normal.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_icon_bg_subtle.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_icon_bg_subtle.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_shape_chip_normal.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\shape_chip_normal.xml"
+    },
+    {
+        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_icon_bg.xml.flat",
+        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_icon_bg.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\mipmap-xhdpi_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\mipmap-xhdpi\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\drawable\\ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\mipmap-hdpi_ic_launcher.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\mipmap-hdpi\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-release-4:\\layout_dialog_mail_detail.xml.flat",
+        "source": "C:\\Users\\Admin\\.gradle\\daemon\\9.5.0\\com.hieploi.mailnotifier.app-main-5:\\layout\\dialog_mail_detail.xml"
+    },
+    {
+        "merged": "com.hieploi.mailnotifier.app-release-4:/drawable_shape_compose_btn.xml.flat",
+        "source": "com.hieploi.mailnotifier.app-main-5:/drawable/shape_compose_btn.xml"
     }
 ]

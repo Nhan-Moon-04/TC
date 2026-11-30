@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0F172A">
+    android:background="#111318">
 
     <!-- ══ Top Status Bar ══ -->
     <LinearLayout
@@ -16,7 +16,7 @@
         android:paddingEnd="16dp"
         android:paddingTop="12dp"
         android:paddingBottom="10dp"
-        android:background="#1E293B">
+        android:background="#161920">
 
         <!-- Logo + Title -->
         <LinearLayout
@@ -103,10 +103,10 @@
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
-                android:paddingTop="10dp"
+                android:paddingTop="8dp"
                 android:paddingBottom="8dp"
                 android:gravity="center_vertical"
-                android:background="#1E293B">
+                android:background="#161920">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -158,16 +158,17 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="10dp"
-                android:paddingTop="4dp"
-                android:background="#1E293B">
+                android:paddingTop="2dp"
+                android:background="#161920">
 
                 <TextView
                     android:id="@+id/chip_filter_all"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="30dp"
                     android:text="Tất cả"
                     android:textSize="12sp"
-                    android:textColor="#FF6B35"
+                    android:textStyle="bold"
+                    android:textColor="#EA5E28"
                     android:gravity="center"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
@@ -177,10 +178,10 @@
                 <TextView
                     android:id="@+id/chip_filter_unread"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="30dp"
                     android:text="Chưa đọc"
                     android:textSize="12sp"
-                    android:textColor="#64748B"
+                    android:textColor="#9CA3B0"
                     android:gravity="center"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
@@ -190,10 +191,10 @@
                 <TextView
                     android:id="@+id/chip_filter_att"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:text="📎 Đính kèm"
+                    android:layout_height="30dp"
+                    android:text="Đính kèm"
                     android:textSize="12sp"
-                    android:textColor="#64748B"
+                    android:textColor="#9CA3B0"
                     android:gravity="center"
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
@@ -206,8 +207,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:background="#0F172A"
-                android:divider="#1E293B"
+                android:background="#111318"
+                android:divider="#1E222B"
                 android:dividerHeight="1dp"
                 android:scrollbarThumbVertical="@drawable/scrollbar_thumb"/>
         </LinearLayout>
@@ -385,7 +386,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:orientation="horizontal"
-        android:background="#1E293B"
+        android:background="#161920"
         android:elevation="8dp">
 
         <!-- Inbox tab -->

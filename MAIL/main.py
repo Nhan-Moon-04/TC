@@ -2,6 +2,8 @@ import os
 import sys
 import json
 import socket
+import zipfile
+import subprocess
 import importlib
 import webbrowser
 from pathlib import Path
@@ -11,7 +13,10 @@ from typing import Dict, Any, List, Optional
 os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
     "--disable-features=Translate,OptimizationHints,MediaRouter "
     "--renderer-process-limit=1 "
-    "--js-flags=--max-old-space-size=64 "
+    "--js-flags=--max-old-space-size=48 "
+    "--disk-cache-size=10485760 "
+    "--media-cache-size=1048576 "
+    "--disable-gpu-shader-disk-cache "
     "--enable-features=IntensiveWakeUpThrottling "
     "--disable-background-networking"
 )
@@ -199,12 +204,86 @@ from core.database import (
     get_emails_list, get_email_full, get_stats, mark_email_read,
     mark_emails_read_batch, toggle_email_star,
     upsert_email_detail, save_draft, get_drafts, delete_draft, delete_email,
-    get_setting, set_setting, get_all_settings, update_check_interval
+    get_setting, set_setting, get_all_settings, update_check_interval,
+    DEFAULT_DB_DIR
 )
 from core.imap_client import HiepLoiImapClient
 from core.smtp_client import HiepLoiSmtpClient, get_account_presets
 from core.notifier_server import NotifierService, get_local_ip
 from core.tray_icon import HiepLoiTray, save_aerion_ico
+
+DANGEROUS_EXTENSIONS = {
+    ".exe", ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse",
+    ".wsf", ".wsh", ".scr", ".msi", ".msp", ".com", ".pif", ".hta",
+    ".lnk", ".reg", ".dll", ".sys", ".cpl", ".jar"
+}
+
+
+def _find_defender_cli() -> Optional[Path]:
+    platform_dir = Path("C:/ProgramData/Microsoft/Windows Defender/Platform")
+    if platform_dir.exists():
+        candidates = sorted(platform_dir.glob("*/MpCmdRun.exe"), reverse=True)
+        for c in candidates:
+            if c.is_file():
+                return c
+    fallback = Path("C:/Program Files/Windows Defender/MpCmdRun.exe")
+    return fallback if fallback.is_file() else None
+
+
+def scan_attachment_security(file_path: Path) -> Dict[str, Any]:
+    """Kiểm tra phần mở rộng, nội dung file nén và quét virus qua Windows Defender"""
+    ext = file_path.suffix.lower()
+    if ext in DANGEROUS_EXTENSIONS:
+        return {
+            "status": "warning",
+            "reason": f"Tệp có đuôi '{ext}' là dạng thực thi/script có thể gây hại cho máy tính."
+        }
+
+    # Kiểm tra file bên trong .zip nếu là file nén
+    if ext == ".zip":
+        try:
+            with zipfile.ZipFile(file_path, "r") as zf:
+                risky_inside = [
+                    name for name in zf.namelist()
+                    if Path(name).suffix.lower() in DANGEROUS_EXTENSIONS
+                ]
+                if risky_inside:
+                    sample = ", ".join(risky_inside[:3])
+                    return {
+                        "status": "warning",
+                        "reason": f"Tệp nén ZIP chứa tệp thực thi nguy hiểm: {sample}"
+                    }
+        except Exception:
+            pass
+
+    # Quét bằng Windows Defender (MpCmdRun.exe) nếu có trên máy
+    defender = _find_defender_cli()
+    scan_engine = "Extension & Archive Guard"
+    if defender and sys.platform == "win32":
+        try:
+            CREATE_NO_WINDOW = 0x08000000
+            proc = subprocess.run(
+                [str(defender), "-Scan", "-ScanType", "3", "-DisableRemediation", "-File", str(file_path)],
+                capture_output=True,
+                text=True,
+                timeout=18,
+                creationflags=CREATE_NO_WINDOW
+            )
+            scan_engine = "Windows Defender"
+            if proc.returncode == 2:
+                try:
+                    file_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                return {
+                    "status": "infected",
+                    "scan_engine": scan_engine,
+                    "reason": "Windows Defender phát hiện mã độc/virus trong tệp đính kèm! Tệp tạm đã bị chặn và xóa."
+                }
+        except Exception as e:
+            print(f"Defender scan skipped: {e}")
+
+    return {"status": "clean", "scan_engine": scan_engine}
 
 
 class AppApi:
@@ -253,6 +332,78 @@ class AppApi:
 
         _invoke_on_ui(self._window, _toggle)
         return {"success": True, **result}
+
+    def start_window_resize(self, direction: str) -> Dict[str, Any]:
+        """Kéo giãn kích thước cửa sổ không viền theo 8 hướng (n, s, e, w, ne, nw, se, sw)"""
+        if sys.platform != "win32" or not self._window or not getattr(self._window, "native", None):
+            return {"success": False}
+        valid_dirs = {"n", "s", "e", "w", "ne", "nw", "se", "sw"}
+        if direction not in valid_dirs:
+            return {"success": False}
+
+        form = self._window.native
+        winforms = importlib.import_module("System.Windows.Forms")
+        if form.WindowState == winforms.FormWindowState.Maximized:
+            return {"success": False}
+
+        class POINT(ctypes.Structure):
+            _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
+
+        pt0 = POINT()
+        ctypes.windll.user32.GetCursorPos(ctypes.byref(pt0))
+        start_bounds = {"x": 0, "y": 0, "w": 0, "h": 0, "min_w": 900, "min_h": 600}
+
+        def _read_bounds():
+            start_bounds["x"] = int(form.Left)
+            start_bounds["y"] = int(form.Top)
+            start_bounds["w"] = int(form.Width)
+            start_bounds["h"] = int(form.Height)
+            start_bounds["min_w"] = max(760, int(form.MinimumSize.Width))
+            start_bounds["min_h"] = max(520, int(form.MinimumSize.Height))
+
+        _invoke_on_ui(self._window, _read_bounds)
+
+        def _resize_loop():
+            last_rect = None
+            pt = POINT()
+            while ctypes.windll.user32.GetAsyncKeyState(0x01) & 0x8000:
+                ctypes.windll.user32.GetCursorPos(ctypes.byref(pt))
+                dx = pt.x - pt0.x
+                dy = pt.y - pt0.y
+
+                nx, ny = start_bounds["x"], start_bounds["y"]
+                nw, nh = start_bounds["w"], start_bounds["h"]
+                min_w, min_h = start_bounds["min_w"], start_bounds["min_h"]
+
+                if "e" in direction:
+                    nw = max(min_w, start_bounds["w"] + dx)
+                if "s" in direction:
+                    nh = max(min_h, start_bounds["h"] + dy)
+                if "w" in direction:
+                    candidate_w = start_bounds["w"] - dx
+                    if candidate_w >= min_w:
+                        nw = candidate_w
+                        nx = start_bounds["x"] + dx
+                    else:
+                        nw = min_w
+                        nx = start_bounds["x"] + (start_bounds["w"] - min_w)
+                if "n" in direction:
+                    candidate_h = start_bounds["h"] - dy
+                    if candidate_h >= min_h:
+                        nh = candidate_h
+                        ny = start_bounds["y"] + dy
+                    else:
+                        nh = min_h
+                        ny = start_bounds["y"] + (start_bounds["h"] - min_h)
+
+                rect = (nx, ny, nw, nh)
+                if rect != last_rect:
+                    last_rect = rect
+                    _invoke_on_ui(self._window, lambda r=rect: form.SetBounds(r[0], r[1], r[2], r[3]))
+                time.sleep(0.01)
+
+        threading.Thread(target=_resize_loop, daemon=True, name="FramelessResizeThread").start()
+        return {"success": True}
 
     def minimize_to_tray(self) -> Dict[str, Any]:
         if self._window:
@@ -439,6 +590,137 @@ class AppApi:
 
         return cached
 
+    def _ensure_cached_attachment(self, uid: int, filename: str) -> Optional[Path]:
+        """Tải tệp đính kèm vào thư mục cache cục bộ nếu chưa có"""
+        cache_dir = DEFAULT_DB_DIR / "AttachmentCache" / str(int(uid))
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        safe_name = HiepLoiImapClient._sanitize_filename(filename)
+        cached_path = cache_dir / safe_name
+        if cached_path.exists() and cached_path.stat().st_size > 0:
+            return cached_path
+
+        account = get_account()
+        if not account:
+            return None
+        client = HiepLoiImapClient(
+            host=account["host"],
+            port=account["port"],
+            username=account["username"],
+            password=account["password"],
+            security=account["security"]
+        )
+        ok, _ = client.connect()
+        if not ok:
+            return None
+        try:
+            dl_ok, out_path = client.download_attachment(
+                int(uid), filename, target_file_path=str(cached_path), overwrite=True
+            )
+            return Path(out_path) if dl_ok else None
+        finally:
+            client.disconnect()
+
+    def open_attachment(self, uid: int, filename: str, force_unsafe: bool = False) -> Dict[str, Any]:
+        """Quét virus + kiểm tra đuôi tệp trước khi mở bằng ứng dụng mặc định (Excel, Word, PDF...)"""
+        cached_path = self._ensure_cached_attachment(int(uid), filename)
+        if not cached_path or not cached_path.exists():
+            return {"success": False, "status": "error", "message": "Không thể tải tệp đính kèm từ máy chủ."}
+
+        scan = scan_attachment_security(cached_path)
+        if scan["status"] == "infected":
+            return {"success": False, **scan}
+
+        if scan["status"] == "warning" and not force_unsafe:
+            return {"success": False, **scan, "filename": cached_path.name}
+
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(cached_path))
+            else:
+                webbrowser.open(cached_path.as_uri())
+            return {
+                "success": True,
+                "status": "clean",
+                "scan_engine": scan.get("scan_engine", "Security Guard"),
+                "path": str(cached_path)
+            }
+        except Exception as e:
+            return {"success": False, "status": "error", "message": f"Không thể mở tệp: {str(e)}"}
+
+    def save_attachment_as(self, uid: int, filename: str) -> Dict[str, Any]:
+        """Lưu tệp đính kèm tới vị trí người dùng chọn (như Save As của Outlook)"""
+        if not self._window:
+            return {"success": False, "message": "Cửa sổ chưa sẵn sàng"}
+        account = get_account()
+        if not account:
+            return {"success": False, "message": "Chưa có tài khoản cấu hình"}
+
+        safe_name = HiepLoiImapClient._sanitize_filename(filename)
+        default_dir = str(Path.home() / "Downloads")
+        chosen = self._window.create_file_dialog(
+            webview.FileDialog.SAVE,
+            directory=default_dir,
+            save_filename=safe_name
+        )
+        if not chosen:
+            return {"success": False, "cancelled": True}
+        target_path = chosen[0] if isinstance(chosen, (list, tuple)) else str(chosen)
+
+        client = HiepLoiImapClient(
+            host=account["host"],
+            port=account["port"],
+            username=account["username"],
+            password=account["password"],
+            security=account["security"]
+        )
+        success, msg = client.connect()
+        if not success:
+            return {"success": False, "message": msg}
+        try:
+            ok, out_path = client.download_attachment(
+                int(uid), filename, target_file_path=target_path, overwrite=True
+            )
+            if ok:
+                return {"success": True, "path": out_path}
+            return {"success": False, "message": out_path}
+        finally:
+            client.disconnect()
+
+    def save_all_attachments(self, uid: int) -> Dict[str, Any]:
+        """Chọn thư mục và lưu toàn bộ tệp đính kèm của email (Save All như Outlook)"""
+        if not self._window:
+            return {"success": False, "message": "Cửa sổ chưa sẵn sàng"}
+        account = get_account()
+        if not account:
+            return {"success": False, "message": "Chưa có tài khoản cấu hình"}
+
+        default_dir = str(Path.home() / "Downloads")
+        chosen = self._window.create_file_dialog(
+            webview.FileDialog.FOLDER,
+            directory=default_dir
+        )
+        if not chosen:
+            return {"success": False, "cancelled": True}
+        folder = chosen[0] if isinstance(chosen, (list, tuple)) else str(chosen)
+
+        client = HiepLoiImapClient(
+            host=account["host"],
+            port=account["port"],
+            username=account["username"],
+            password=account["password"],
+            security=account["security"]
+        )
+        success, msg = client.connect()
+        if not success:
+            return {"success": False, "message": msg}
+        try:
+            ok, paths, err = client.download_all_attachments(int(uid), target_dir=folder)
+            if ok:
+                return {"success": True, "count": len(paths), "folder": folder, "paths": paths}
+            return {"success": False, "message": err}
+        finally:
+            client.disconnect()
+
     def download_attachment(self, uid: int, filename: str) -> Dict[str, Any]:
         account = get_account()
         if not account:
@@ -617,7 +899,7 @@ def main():
             print(f"Không thể tạo aerion.ico: {e}")
 
     saved_theme = get_setting("theme", "dark")
-    init_bg = "#f8fafc" if saved_theme == "light" else "#0f172a"
+    init_bg = "#ffffff" if saved_theme == "light" else "#111318"
 
     window = webview.create_window(
         title="Aerion - HiepLoi Mail Notifier",
@@ -625,13 +907,16 @@ def main():
         js_api=api,
         width=1240,
         height=800,
-        min_size=(960, 640),
+        min_size=(900, 600),
         background_color=init_bg,
         frameless=True,
         easy_drag=False,
         text_select=True,
         shadow=True
     )
+
+    # Xả nhẹ RAM thừa sau khi cửa sổ khởi tạo xong
+    threading.Timer(4.0, trim_process_memory).start()
 
     # Quản lý trạng thái hiển thị và tự động xả RAM khi ẩn xuống khay
     is_window_hidden = [False]
