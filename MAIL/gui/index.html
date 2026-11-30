@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aerion - HiepLoi Mail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="aerion-theme">
+
+  <!-- ══════════════════ MÀN HÌNH ĐĂNG NHẬP ══════════════════ -->
+  <div id="login-screen" class="screen active">
+    <div class="login-window-bar pywebview-drag-region">
+      <div class="login-bar-brand">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#ff6b35">
+          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+        </svg>
+        <span>Aerion Mail</span>
+      </div>
+      <div class="login-bar-right">
+        <button type="button" id="btn-theme-login" class="btn-theme-icon" title="Chuyển giao diện Sáng / Tối">
+          <svg class="icon-sun hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <div class="window-controls">
+          <button type="button" class="dot dot-yellow" data-win-action="minimize" title="Thu nhỏ xuống Taskbar"><span>−</span></button>
+          <button type="button" class="dot dot-green" data-win-action="maximize" title="Phóng to / Thu gọn"><span>⤢</span></button>
+          <button type="button" class="dot dot-red" data-win-action="close" title="Ẩn xuống khay hệ thống"><span>×</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-bg-deco"></div>
+    <div class="login-wrapper">
+      <div class="aerion-brand-badge">
+        <div class="aerion-icon-wrap">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </div>
+        <h1>Aerion</h1>
+        <span class="brand-sub">HiepLoi Mail Client &amp; Notifier</span>
+      </div>
+
+      <!-- Account Type Selector -->
+      <div class="account-type-row" id="account-type-row">
+        <button class="acc-type-btn active" data-type="gmail" id="acc-gmail" type="button">
+          <span class="acc-type-icon">G</span>
+          <span>Gmail</span>
+        </button>
+        <button class="acc-type-btn" data-type="m365" id="acc-m365" type="button">
+          <span class="acc-type-icon acc-icon-m365">M</span>
+          <span>Microsoft 365</span>
+        </button>
+        <button class="acc-type-btn" data-type="yahoo" id="acc-yahoo" type="button">
+          <span class="acc-type-icon acc-icon-yahoo">Y!</span>
+          <span>Yahoo</span>
+        </button>
+        <button class="acc-type-btn" data-type="icloud" id="acc-icloud" type="button">
+          <span class="acc-type-icon acc-icon-icloud">☁</span>
+          <span>iCloud</span>
+        </button>
+        <button class="acc-type-btn" data-type="zoho" id="acc-zoho" type="button">
+          <span class="acc-type-icon acc-icon-zoho">Z</span>
+          <span>Zoho</span>
+        </button>
+        <button class="acc-type-btn" data-type="custom" id="acc-custom" type="button">
+          <span class="acc-type-icon acc-icon-custom">⚙</span>
+          <span>Custom</span>
+        </button>
+      </div>
+
+      <!-- App Password Help Banner -->
+      <div class="apppw-help-banner" id="apppw-help-banner">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="apppw-help-text">Bật 2FA rồi tạo App Password tại Google Account</span>
+        <a href="#" id="apppw-help-link" class="help-link">Hướng dẫn →</a>
+      </div>
+
+      <form id="login-form" class="aerion-login-box">
+        <!-- Server IMAP -->
+        <div id="server-fields-wrap">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label>Máy chủ IMAP</label>
+              <input type="text" id="input-host" value="imap.gmail.com" required>
+            </div>
+            <div class="form-group flex-1">
+              <label>Cổng</label>
+              <input type="number" id="input-port" value="993" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Bảo mật IMAP</label>
+            <select id="input-security">
+              <option value="SSL/TLS" selected>SSL/TLS (Cổng 993)</option>
+              <option value="STARTTLS">STARTTLS</option>
+              <option value="None">None (Không mã hóa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Địa chỉ Email</label>
+          <input type="email" id="input-username" placeholder="example@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+          <label>Mật khẩu / App Password</label>
+          <div class="pw-input-wrap">
+            <input type="password" id="input-password" placeholder="Nhập mật khẩu hoặc App Password..." required>
+            <button type="button" id="btn-toggle-pw" class="btn-toggle-pw">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- SMTP Outgoing -->
+        <div class="smtp-section" id="smtp-section">
+          <div class="smtp-section-header" id="smtp-toggle-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span>Cấu hình SMTP (Gửi mail)</span>
+            <svg class="smtp-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+          <div class="smtp-fields" id="smtp-fields">
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label>Máy chủ SMTP</label>
+                <input type="text" id="input-smtp-host" placeholder="smtp.gmail.com">
+              </div>
+              <div class="form-group flex-1">
+                <label>Cổng SMTP</label>
+                <input type="number" id="input-smtp-port" value="587">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Bảo mật SMTP</label>
+              <select id="input-smtp-security">
+                <option value="STARTTLS" selected>STARTTLS (Cổng 587)</option>
+                <option value="SSL/TLS">SSL/TLS (Cổng 465)</option>
+                <option value="None">None</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input type="checkbox" id="remember-me" checked>
+            <span class="checkmark"></span>
+            Ghi nhớ đăng nhập
+          </label>
+        </div>
+
+        <div id="login-error" class="error-banner hidden"></div>
+
+        <button type="submit" id="btn-login" class="btn-aerion-orange btn-block">
+          <span class="btn-text">Đăng Nhập &amp; Đồng Bộ</span>
+          <div class="spinner hidden"></div>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MÀN HÌNH CHÍNH ══════════════════ -->
+  <div id="main-screen" class="screen">
+    <!-- Top Header Bar (kéo cửa sổ qua pywebview-drag-region) -->
+    <header class="aerion-topbar pywebview-drag-region">
+      <div class="topbar-left">
+        <div class="topbar-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff6b35">
+            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+          <span class="topbar-title">Aerion</span>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="search-inline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="topbar-search" placeholder="Tìm kiếm email (tiêu đề, người gửi, nội dung)...">
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="btn-theme-toggle" class="btn-theme-icon" title="Chuyển giao diện Sáng / Tối">
+          <svg class="icon-sun hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-compose-top" class="btn-compose-top" title="Soạn thư mới (Ctrl+N)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Soạn thư</span>
+        </button>
+        <div class="window-controls">
+          <button type="button" class="dot dot-yellow" id="btn-minimize" data-win-action="minimize" title="Thu nhỏ xuống Taskbar"><span>−</span></button>
+          <button type="button" class="dot dot-green" id="btn-maximize" data-win-action="maximize" title="Phóng to / Thu gọn"><span>⤢</span></button>
+          <button type="button" class="dot dot-red" id="btn-quit" data-win-action="close" title="Đóng cửa sổ (ẩn xuống khay hệ thống)"><span>×</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Column Layout -->
+    <div class="aerion-body">
+      <!-- Cột 1: Sidebar -->
+      <aside class="aerion-sidebar">
+        <button id="btn-compose-sync" class="btn-compose" title="Đồng bộ ngay (Ctrl+R)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M23 4v6h-6"></path>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span>Đồng bộ Mail</span>
+        </button>
+
+        <div class="folder-group">
+          <div class="folder-header">
+            <svg class="folder-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span class="folder-group-title" id="sidebar-account-email">Tài khoản</span>
+          </div>
+
+          <div class="folder-list">
+            <a class="folder-item active" data-filter="all">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+              </svg>
+              <span>Hộp thư đến</span>
+              <span id="badge-total" class="folder-badge-orange hidden">0</span>
+            </a>
+
+            <a class="folder-item" data-filter="unread">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Chưa đọc</span>
+              <span id="badge-unread" class="folder-badge-orange">0</span>
+            </a>
+
+            <a class="folder-item" data-filter="starred">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+              </svg>
+              <span>Đã gắn sao</span>
+              <span id="badge-starred" class="folder-badge-orange hidden">0</span>
+            </a>
+
+            <a class="folder-item" data-filter="attachments">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+              </svg>
+              <span>Tệp đính kèm</span>
+            </a>
+
+            <a class="folder-item" data-filter="drafts" id="folder-drafts">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>Thư nháp</span>
+              <span id="badge-drafts" class="folder-badge-orange hidden">0</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Android status -->
+        <div class="sidebar-android-status" id="btn-open-android-modal">
+          <div class="android-status-inner">
+            <div class="android-icon-dot">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/>
+              </svg>
+            </div>
+            <div class="android-status-texts">
+              <div class="android-title">Kết nối Android</div>
+              <div id="sidebar-device-count" class="android-subtitle">0 thiết bị</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="sidebar-footer">
+          <div class="sync-info">
+            <svg id="sidebar-sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="last-sync-text">Sẵn sàng đồng bộ</span>
+          </div>
+          <button id="btn-open-settings" class="btn-footer-gear" title="Cài đặt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Cột 2: Danh sách Email -->
+      <section class="aerion-mail-list-panel">
+        <div class="list-toolbar-header">
+          <div class="inbox-title-wrap">
+            <span class="inbox-title" id="current-folder-title">Hộp thư đến</span>
+            <span id="unread-count-label" class="unread-sub"></span>
+          </div>
+          <div class="toolbar-actions">
+            <button id="tb-refresh" class="btn-tool" title="Làm mới">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6"></path>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+            <button id="tb-search-toggle" class="btn-tool" title="Tìm kiếm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+            <button id="tb-compose" class="btn-tool btn-tool-compose" title="Soạn thư mới">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <button id="tb-mark-all-read" class="btn-tool" title="Đánh dấu tất cả đã đọc">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="search-bar-row" class="search-bar-row hidden">
+          <input type="text" id="mail-search-input" placeholder="Tìm kiếm tiêu đề, người gửi...">
+          <button id="btn-clear-search" class="btn-clear-search">✕</button>
+        </div>
+
+        <div class="mail-items-container" id="mail-list">
+          <div class="empty-list-notice">
+            <p>Đang tải danh sách email...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cột 3: Chi tiết Email -->
+      <section class="aerion-reader-panel" id="mail-detail">
+        <div class="reader-empty" id="detail-empty">
+          <div class="aerion-empty-icon">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+          <div class="aerion-empty-text">Chọn email để đọc nội dung</div>
+          <div class="aerion-empty-sub">Hoặc nhấn soạn thư để gửi mail mới</div>
+        </div>
+
+        <div class="reader-content hidden" id="detail-content">
+          <div class="reader-actions-bar">
+            <button class="btn-reader-action" id="btn-reader-reply" title="Trả lời">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 17 4 12 9 7"></polyline>
+                <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+              </svg>
+              Trả lời
+            </button>
+            <button class="btn-reader-action" id="btn-reader-forward" title="Chuyển tiếp">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 17 20 12 15 7"></polyline>
+                <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
+              </svg>
+              Chuyển tiếp
+            </button>
+            <button class="btn-reader-action" id="btn-reader-unread" title="Đánh dấu là chưa đọc">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+              </svg>
+              Chưa đọc
+            </button>
+            <button class="btn-reader-action btn-danger" id="btn-reader-delete" title="Xóa">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              Xóa
+            </button>
+            <div class="reader-actions-spacer"></div>
+            <button class="btn-reader-action" id="btn-reader-bg-toggle" title="Đổi nền đọc nội dung mail (Sáng / Tối)">
+              <span id="reader-bg-icon">☀️</span>
+              <span id="reader-bg-label">Nền sáng</span>
+            </button>
+          </div>
+
+          <div class="reader-header">
+            <div class="reader-subject" id="detail-subject">Tiêu đề email</div>
+            <div class="reader-meta-row">
+              <div class="reader-avatar" id="detail-sender-avatar">H</div>
+              <div class="reader-sender-details">
+                <div class="reader-from-name" id="detail-sender-name">Người gửi</div>
+                <div class="reader-from-email" id="detail-sender-email">&lt;email@domain.com&gt;</div>
+                <div class="reader-to-line">Đến: <span id="detail-recipient">Tôi</span></div>
+              </div>
+              <div class="reader-date-wrap">
+                <span id="detail-date" class="reader-date">Vừa xong</span>
+                <span class="star-icon" id="detail-star" title="Gắn sao quan trọng">☆</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="attachments-section" class="reader-attachments-bar hidden">
+            <div class="att-bar-title">
+              <span>📎 File đính kèm (<span id="attachments-count-title">0</span>)</span>
+            </div>
+            <div id="attachments-list" class="att-chips-list"></div>
+          </div>
+
+          <div class="reader-body-wrapper">
+            <iframe id="email-body-iframe" sandbox="allow-same-origin" class="email-iframe"></iframe>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MODAL KẾT NỐI ANDROID & CÀI ĐẶT ══════════════════ -->
+  <div id="android-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">⚙️</span>
+          <h3>Cài Đặt &amp; Kết Nối Android</h3>
+        </div>
+        <button id="btn-close-modal" class="btn-close">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="android">Android</button>
+        <button class="modal-tab" data-tab="general">Giao diện &amp; Thông báo</button>
+        <button class="modal-tab" data-tab="account">Tài khoản</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab Android -->
+        <div id="modal-tab-android" class="modal-tab-content active">
+          <div class="guide-aerion">
+            <h4>📡 Tự động tìm kiếm PC</h4>
+            <p>Máy tính đang phát gói UDP trên cổng <strong>45454</strong> và chạy máy chủ tại cổng <strong>8765</strong>.</p>
+            <p>Khi mở app Android trên cùng mạng Wi-Fi, điện thoại sẽ <strong>tự động tìm và kết nối</strong> với máy tính!</p>
+          </div>
+
+          <div class="ip-info-box">
+            <div class="info-line">
+              <span class="label">IP Máy Tính:</span>
+              <code id="modal-lan-ip" class="val">192.168.1.1</code>
+              <button id="btn-copy-ip" class="btn-copy">Sao chép</button>
+            </div>
+            <div class="info-line">
+              <span class="label">Cổng WebSocket:</span>
+              <code class="val">8765</code>
+            </div>
+            <div class="info-line">
+              <span class="label">Trạng thái:</span>
+              <span id="modal-clients-count" class="badge-green">0 thiết bị kết nối</span>
+            </div>
+            <div class="info-line">
+              <span class="label">Tên máy tính:</span>
+              <code id="modal-pc-name" class="val">PC</code>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btn-test-notify" class="btn-aerion-orange">
+              🔔 Gửi thử thông báo sang Android
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Giao diện & Thông báo -->
+        <div id="modal-tab-general" class="modal-tab-content">
+          <div class="settings-group">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-title">Giao diện ứng dụng</div>
+                <div class="settings-row-sub">Chọn chế độ Tối (Dark) hoặc Sáng (Light)</div>
+              </div>
+              <div class="theme-segmented" id="settings-theme-group">
+                <button type="button" class="theme-seg-btn" data-theme-choice="dark">🌙 Tối</button>
+                <button type="button" class="theme-seg-btn" data-theme-choice="light">☀️ Sáng</button>
+              </div>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-title">Chớp icon Taskbar khi có mail mới</div>
+                <div class="settings-row-sub">Chớp liên tục ở thanh Taskbar &amp; khay hệ thống tới khi bạn vào xem</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-flash-taskbar" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-title">Âm thanh thông báo</div>
+                <div class="settings-row-sub">Phát tiếng chuông nhẹ khi có email mới tới</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-sound-enabled" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-title">Chu kỳ kiểm tra thư mới</div>
+                <div class="settings-row-sub">Tần suất tự động đồng bộ máy chủ IMAP</div>
+              </div>
+              <select id="setting-check-interval" class="settings-select">
+                <option value="10">10 giây</option>
+                <option value="20" selected>20 giây</option>
+                <option value="30">30 giây</option>
+                <option value="60">1 phút</option>
+                <option value="120">2 phút</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-actions" style="margin-top:16px">
+            <button id="btn-quit-app" class="btn-logout-clean">Thoát hoàn toàn ứng dụng</button>
+          </div>
+        </div>
+
+        <!-- Tab Tài khoản -->
+        <div id="modal-tab-account" class="modal-tab-content">
+          <div class="account-info-box" id="account-info-box">
+            <div class="acc-info-row">
+              <span class="acc-info-label">Loại tài khoản:</span>
+              <span id="acc-info-type" class="acc-info-val">—</span>
+            </div>
+            <div class="acc-info-row">
+              <span class="acc-info-label">Email:</span>
+              <span id="acc-info-email" class="acc-info-val">—</span>
+            </div>
+            <div class="acc-info-row">
+              <span class="acc-info-label">IMAP Server:</span>
+              <span id="acc-info-imap" class="acc-info-val">—</span>
+            </div>
+            <div class="acc-info-row">
+              <span class="acc-info-label">SMTP Server:</span>
+              <span id="acc-info-smtp" class="acc-info-val">—</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-logout" class="btn-logout-clean">Đăng xuất tài khoản</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ MODAL SOẠN THƯ ══════════════════ -->
+  <div id="compose-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-compose">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">✉️</span>
+          <h3 id="compose-title">Soạn thư mới</h3>
+        </div>
+        <div class="compose-header-actions">
+          <button id="btn-save-draft" class="btn-draft" title="Lưu nháp">💾 Lưu nháp</button>
+          <button id="btn-close-compose" class="btn-close">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body compose-body">
+        <div class="compose-field">
+          <label class="compose-label">Đến:</label>
+          <input type="text" id="compose-to" placeholder="email@domain.com (cách nhau bằng dấu phẩy)" class="compose-input">
+        </div>
+        <div class="compose-field">
+          <label class="compose-label">CC:</label>
+          <input type="text" id="compose-cc" placeholder="cc@domain.com (tùy chọn)" class="compose-input">
+        </div>
+        <div class="compose-field">
+          <label class="compose-label">Tiêu đề:</label>
+          <input type="text" id="compose-subject" placeholder="Nhập tiêu đề email..." class="compose-input">
+        </div>
+        <div id="compose-attachments-bar" class="compose-attachments-bar hidden"></div>
+        <div class="compose-body-area">
+          <textarea id="compose-body" placeholder="Nhập nội dung email..." class="compose-textarea"></textarea>
+        </div>
+        <div id="compose-error" class="error-banner hidden"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-compose-attach" class="btn-draft" title="Đính kèm tệp">📎 Đính kèm tệp</button>
+        <div style="flex:1"></div>
+        <button id="btn-send-email" class="btn-aerion-orange">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          <span class="btn-text">Gửi Email</span>
+          <div class="spinner hidden"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

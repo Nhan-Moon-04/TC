@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aerion Mail App Icon - Foreground Layer (Mail envelope with orange gradient) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Envelope background shape -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M18,34 L90,34 C93.3,34 96,36.7 96,40 L96,72 C96,75.3 93.3,78 90,78 L18,78 C14.7,78 12,75.3 12,72 L12,40 C12,36.7 14.7,34 18,34 Z"/>
+
+    <!-- Envelope flap top triangle -->
+    <path
+        android:fillColor="#FF8C5A"
+        android:pathData="M12,40 L54,62 L96,40 L90,34 L54,56 L18,34 Z"/>
+
+    <!-- White letter lines -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.9"
+        android:pathData="M30,55 L50,55"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.7"
+        android:pathData="M30,63 L60,63"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"/>
+
+</vector>

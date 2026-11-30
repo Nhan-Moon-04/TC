@@ -1,0 +1,516 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F8FAFC">
+
+    <!-- Top App Bar (Aerion Theme) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#FFFFFF"
+        android:paddingHorizontal="16dp"
+        android:elevation="2dp">
+
+        <TextView
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="#FF6B35"
+            android:textColor="#FFFFFF"
+            android:text="✉"
+            android:textSize="18sp"
+            android:gravity="center"
+            android:layout_marginEnd="10dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aerion"
+                android:textColor="#0F172A"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="HiepLoi Mail &amp; Notifier"
+                android:textColor="#94A3B8"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <!-- Trạng thái kết nối pill -->
+        <TextView
+            android:id="@+id/tv_badge_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🟡 ĐANG TÌM PC..."
+            android:textColor="#D97706"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
+            android:background="#FEF3C7" />
+    </LinearLayout>
+
+    <!-- Content Area (FrameLayout chuyển đổi giữa các Tab) -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- TAB 1: HỘP THƯ (INBOX) -->
+        <LinearLayout
+            android:id="@+id/tab_inbox_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="#FFFFFF">
+
+            <!-- Search & Filters -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="8dp"
+                android:gravity="center_vertical"
+                android:background="#F8FAFC">
+
+                <EditText
+                    android:id="@+id/et_search_inbox"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="#FFFFFF"
+                    android:hint="🔍 Tìm tiêu đề, người gửi..."
+                    android:textColor="#0F172A"
+                    android:textColorHint="#94A3B8"
+                    android:textSize="13sp"
+                    android:paddingHorizontal="12dp"
+                    android:inputType="text" />
+
+                <Button
+                    android:id="@+id/btn_refresh_mails"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:text="↻"
+                    android:textSize="18sp"
+                    android:backgroundTint="#FFFFFF"
+                    android:textColor="#FF6B35"
+                    android:padding="0dp" />
+            </LinearLayout>
+
+            <!-- Filter Chips -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingBottom="8dp"
+                android:background="#F8FAFC">
+
+                <TextView
+                    android:id="@+id/chip_filter_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tất cả"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#FF6B35"
+                    android:background="#FDE8DF"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:layout_marginEnd="6dp" />
+
+                <TextView
+                    android:id="@+id/chip_filter_unread"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa đọc"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:background="#E2E8F0"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:layout_marginEnd="6dp" />
+
+                <TextView
+                    android:id="@+id/chip_filter_att"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📎 Có tệp"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:background="#E2E8F0"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp" />
+            </LinearLayout>
+
+            <!-- Mail List View -->
+            <ListView
+                android:id="@+id/lv_emails"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:divider="#EAEDF1"
+                android:dividerHeight="1dp" />
+        </LinearLayout>
+
+        <!-- TAB 2: KẾT NỐI PC (SYNC) -->
+        <LinearLayout
+            android:id="@+id/tab_sync_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            android:background="#F8FAFC">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="18dp"
+                android:elevation="1dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TRẠNG THÁI MÁY CHỦ (PC EXE)"
+                    android:textColor="#64748B"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/tv_connection_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Đang bắt tín hiệu tự động qua mạng Wi-Fi..."
+                    android:textColor="#0F172A"
+                    android:textSize="14sp"
+                    android:lineSpacingExtra="3dp"
+                    android:layout_marginBottom="14dp" />
+
+                <!-- Action Buttons -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_scan_lan"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:text="⚡ Quét Tự Động"
+                        android:textSize="13sp"
+                        android:backgroundTint="#FF6B35"
+                        android:textColor="#FFFFFF" />
+
+                    <Button
+                        android:id="@+id/btn_test_local_notify"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="🔔 Thử Chuông Báo"
+                        android:textSize="13sp"
+                        android:backgroundTint="#0F172A"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Manual IP Input Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#FFFFFF"
+                android:padding="18dp"
+                android:elevation="1dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="KẾT NỐI THỦ CÔNG"
+                    android:textColor="#64748B"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="6dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/et_manual_ip"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:background="#F1F5F9"
+                        android:hint="IP máy tính (vd: 192.168.1.158)"
+                        android:textColor="#0F172A"
+                        android:textColorHint="#94A3B8"
+                        android:textSize="13.5sp"
+                        android:paddingHorizontal="12dp"
+                        android:inputType="text" />
+
+                    <Button
+                        android:id="@+id/btn_manual_connect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:text="Kết Nối"
+                        android:textSize="13sp"
+                        android:backgroundTint="#FF6B35"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Background Zalo-like persistence notice -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#F0FDF4"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🛡️ NHẬN THÔNG BÁO 24/7 NHƯ ZALO"
+                    android:textColor="#166534"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Dịch vụ chạy ngầm được thiết lập tự động hồi sinh khi bị vuốt tắt app. Nhờ bạn đã bật 'Không giới hạn pin' và 'Tự khởi chạy', thông báo email mới sẽ đẩy về điện thoại liên tục."
+                    android:textColor="#15803D"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- TAB 3: THƯ MỤC (FOLDERS) -->
+        <LinearLayout
+            android:id="@+id/tab_folders_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone"
+            android:background="#FFFFFF">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="THƯ MỤC EMAIL"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="12dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#FDE8DF"
+                android:paddingHorizontal="14dp"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="📥 INBOX (Hộp thư đến)"
+                    android:textColor="#FF6B35"
+                    android:textStyle="bold"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:text="📝 Drafts (Bản nháp)"
+                android:textColor="#334155"
+                android:paddingHorizontal="14dp"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:text="📤 Sent (Đã gửi)"
+                android:textColor="#334155"
+                android:paddingHorizontal="14dp"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:text="📦 Archive (Lưu trữ)"
+                android:textColor="#334155"
+                android:paddingHorizontal="14dp"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:text="🚫 Junk (Thư rác)"
+                android:textColor="#334155"
+                android:paddingHorizontal="14dp"
+                android:textSize="13.5sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:text="🗑️ Trash (Thùng rác)"
+                android:textColor="#334155"
+                android:paddingHorizontal="14dp"
+                android:textSize="13.5sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EAEDF1"
+                android:layout_marginVertical="16dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="TÀI KHOẢN DOANH NGHIỆP"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="hieploiwu@hieploivn.com"
+                android:textColor="#0F172A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Máy chủ: imap.hieploivn.com:143"
+                android:textColor="#94A3B8"
+                android:textSize="12sp"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Bottom Navigation Bar (Navbar Chuẩn Aerion) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:background="#FFFFFF"
+        android:elevation="8dp"
+        android:gravity="center">
+
+        <!-- Tab 1: Hộp thư -->
+        <LinearLayout
+            android:id="@+id/nav_tab_inbox"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/nav_icon_inbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📥"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/nav_label_inbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hộp Thư"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#FF6B35" />
+        </LinearLayout>
+
+        <!-- Tab 2: Kết nối PC -->
+        <LinearLayout
+            android:id="@+id/nav_tab_sync"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/nav_icon_sync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚡"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/nav_label_sync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kết Nối PC"
+                android:textSize="11sp"
+                android:textColor="#64748B" />
+        </LinearLayout>
+
+        <!-- Tab 3: Thư mục -->
+        <LinearLayout
+            android:id="@+id/nav_tab_folders"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/nav_icon_folders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📁"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/nav_label_folders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thư Mục"
+                android:textSize="11sp"
+                android:textColor="#64748B" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

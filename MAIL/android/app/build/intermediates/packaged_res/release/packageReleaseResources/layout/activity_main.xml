@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0F172A">
+
+    <!-- ══ Top Status Bar ══ -->
+    <LinearLayout
+        android:id="@+id/top_status_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp"
+        android:background="#1E293B">
+
+        <!-- Logo + Title -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:text="✉"
+                android:textSize="20sp"
+                android:gravity="center"
+                android:background="@drawable/shape_icon_bg"
+                android:textColor="#FF6B35"
+                android:layout_marginEnd="10dp"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Aerion Mail"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#F1F5F9"/>
+                <TextView
+                    android:id="@+id/tv_badge_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔴 Chưa kết nối"
+                    android:textSize="11sp"
+                    android:textColor="#64748B"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Compose button -->
+        <TextView
+            android:id="@+id/btn_compose_fab"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="+"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:background="@drawable/shape_compose_btn"
+            android:layout_marginEnd="8dp"/>
+
+        <!-- Settings -->
+        <TextView
+            android:id="@+id/btn_open_settings"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:text="⚙"
+            android:textSize="18sp"
+            android:gravity="center"
+            android:textColor="#64748B"
+            android:background="@drawable/shape_icon_bg_subtle"/>
+    </LinearLayout>
+
+    <!-- ══ Content Area (swaps between tabs) ══ -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- TAB: INBOX ─────────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/tab_inbox_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="visible">
+
+            <!-- Search bar -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp"
+                android:gravity="center_vertical"
+                android:background="#1E293B">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/shape_search_bg"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔍"
+                        android:textSize="13sp"
+                        android:layout_marginEnd="8dp"/>
+
+                    <EditText
+                        android:id="@+id/et_search_inbox"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="Tìm kiếm email..."
+                        android:textColor="#F1F5F9"
+                        android:textColorHint="#475569"
+                        android:textSize="13sp"
+                        android:background="@null"
+                        android:singleLine="true"
+                        android:imeOptions="actionSearch"/>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_refresh_mails"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:text="↺"
+                    android:textSize="18sp"
+                    android:textColor="#94A3B8"
+                    android:background="@drawable/shape_icon_bg_subtle"
+                    android:layout_marginStart="8dp"/>
+            </LinearLayout>
+
+            <!-- Filter chips -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="10dp"
+                android:paddingTop="4dp"
+                android:background="#1E293B">
+
+                <TextView
+                    android:id="@+id/chip_filter_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="Tất cả"
+                    android:textSize="12sp"
+                    android:textColor="#FF6B35"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:background="@drawable/shape_chip_active"
+                    android:layout_marginEnd="8dp"/>
+
+                <TextView
+                    android:id="@+id/chip_filter_unread"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="Chưa đọc"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:background="@drawable/shape_chip_normal"
+                    android:layout_marginEnd="8dp"/>
+
+                <TextView
+                    android:id="@+id/chip_filter_att"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="📎 Đính kèm"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:background="@drawable/shape_chip_normal"/>
+            </LinearLayout>
+
+            <!-- Email list -->
+            <ListView
+                android:id="@+id/lv_emails"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="#0F172A"
+                android:divider="#1E293B"
+                android:dividerHeight="1dp"
+                android:scrollbarThumbVertical="@drawable/scrollbar_thumb"/>
+        </LinearLayout>
+
+        <!-- TAB: SYNC ──────────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/tab_sync_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:padding="16dp">
+
+            <!-- Connection card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/shape_card"
+                android:padding="16dp"
+                android:layout_marginBottom="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📡 Kết Nối Máy Tính"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#F1F5F9"
+                    android:layout_marginBottom="10dp"/>
+
+                <TextView
+                    android:id="@+id/tv_connection_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Trạng thái: Chưa kết nối\nIP máy tính: Chưa xác định"
+                    android:textSize="12.5sp"
+                    android:textColor="#94A3B8"
+                    android:lineSpacingExtra="4dp"
+                    android:layout_marginBottom="14dp"/>
+
+                <!-- Manual IP connect -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <EditText
+                        android:id="@+id/et_manual_ip"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:hint="192.168.x.x"
+                        android:textColor="#F1F5F9"
+                        android:textColorHint="#475569"
+                        android:textSize="13sp"
+                        android:background="@drawable/shape_search_bg"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:singleLine="true"
+                        android:inputType="textUri"
+                        android:layout_marginEnd="8dp"/>
+
+                    <Button
+                        android:id="@+id/btn_manual_connect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:text="Kết nối"
+                        android:textSize="12.5sp"
+                        android:textColor="#FFFFFF"
+                        android:background="@drawable/shape_btn_primary"/>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_scan_lan"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="🔍 Quét Mạng LAN Tự Động"
+                    android:textSize="13sp"
+                    android:textColor="#FFFFFF"
+                    android:background="@drawable/shape_btn_primary"
+                    android:layout_marginBottom="8dp"/>
+
+                <Button
+                    android:id="@+id/btn_test_local_notify"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="🔔 Thử Gửi Thông Báo"
+                    android:textSize="13sp"
+                    android:textColor="#FF6B35"
+                    android:background="@drawable/shape_btn_outline"/>
+            </LinearLayout>
+
+            <!-- Info card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/shape_card"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ℹ️ Cách hoạt động"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="#F1F5F9"
+                    android:layout_marginBottom="8dp"/>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="• Máy tính phát tín hiệu UDP mỗi 3 giây trên cổng 45454\n• App Android tự động phát hiện và kết nối WebSocket cổng 8765\n• Khi có email mới, máy tính đẩy thông báo tức thì về điện thoại\n• Cần cùng mạng Wi-Fi nội bộ (LAN)"
+                    android:textSize="12sp"
+                    android:textColor="#94A3B8"
+                    android:lineSpacingExtra="4dp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- TAB: FOLDERS ───────────────────────────────────────── -->
+        <LinearLayout
+            android:id="@+id/tab_folders_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thư mục"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#F1F5F9"
+                android:layout_marginBottom="14dp"/>
+
+            <!-- Folder items -->
+            <LinearLayout android:id="@+id/folder_inbox" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/shape_card" android:padding="14dp" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="18sp" android:layout_marginEnd="12dp"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Hộp thư đến" android:textSize="13.5sp" android:textColor="#F1F5F9" android:textStyle="bold"/>
+                <TextView android:id="@+id/tv_folder_inbox_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="11sp" android:textColor="#94A3B8"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/folder_unread" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/shape_card" android:padding="14dp" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔵" android:textSize="18sp" android:layout_marginEnd="12dp"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Chưa đọc" android:textSize="13.5sp" android:textColor="#F1F5F9"/>
+                <TextView android:id="@+id/tv_folder_unread_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="11sp" android:textColor="#94A3B8"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/folder_attachments" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/shape_card" android:padding="14dp" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📎" android:textSize="18sp" android:layout_marginEnd="12dp"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tệp đính kèm" android:textSize="13.5sp" android:textColor="#F1F5F9"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/folder_drafts" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/shape_card" android:padding="14dp" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📝" android:textSize="18sp" android:layout_marginEnd="12dp"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Thư nháp" android:textSize="13.5sp" android:textColor="#F1F5F9"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/folder_starred" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/shape_card" android:padding="14dp" android:layout_marginBottom="8dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⭐" android:textSize="18sp" android:layout_marginEnd="12dp"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Có gắn sao" android:textSize="13.5sp" android:textColor="#F1F5F9"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <!-- ══ Bottom Navigation Bar ══ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:background="#1E293B"
+        android:elevation="8dp">
+
+        <!-- Inbox tab -->
+        <LinearLayout
+            android:id="@+id/nav_tab_inbox"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <TextView
+                android:id="@+id/nav_icon_inbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📧"
+                android:textSize="18sp"
+                android:layout_marginBottom="2dp"/>
+            <TextView
+                android:id="@+id/nav_label_inbox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thư đến"
+                android:textSize="10sp"
+                android:textColor="#FF6B35"/>
+        </LinearLayout>
+
+        <!-- Sync tab -->
+        <LinearLayout
+            android:id="@+id/nav_tab_sync"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <TextView
+                android:id="@+id/nav_icon_sync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📡"
+                android:textSize="18sp"
+                android:layout_marginBottom="2dp"/>
+            <TextView
+                android:id="@+id/nav_label_sync"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Kết nối"
+                android:textSize="10sp"
+                android:textColor="#64748B"/>
+        </LinearLayout>
+
+        <!-- Folders tab -->
+        <LinearLayout
+            android:id="@+id/nav_tab_folders"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <TextView
+                android:id="@+id/nav_icon_folders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📂"
+                android:textSize="18sp"
+                android:layout_marginBottom="2dp"/>
+            <TextView
+                android:id="@+id/nav_label_folders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Thư mục"
+                android:textSize="10sp"
+                android:textColor="#64748B"/>
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

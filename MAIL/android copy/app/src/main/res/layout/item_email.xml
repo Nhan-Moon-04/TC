@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="14dp"
+    android:background="#FFFFFF"
+    android:gravity="center_vertical">
+
+    <!-- Avatar tròn đầy màu sắc -->
+    <TextView
+        android:id="@+id/tv_item_avatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="#4F46E5"
+        android:textColor="#FFFFFF"
+        android:text="【第"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginEnd="12dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Line 1: Sender + Time + Star -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="2dp">
+
+            <TextView
+                android:id="@+id/tv_item_sender"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Người gửi"
+                android:textColor="#0F172A"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:singleLine="true"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/tv_item_clip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📎 "
+                android:textColor="#94A3B8"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_item_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="23m"
+                android:textColor="#94A3B8"
+                android:textSize="12sp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="☆"
+                android:textColor="#CBD5E1"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- Line 2: Subject -->
+        <TextView
+            android:id="@+id/tv_item_subject"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tiêu đề email"
+            android:textColor="#334155"
+            android:textSize="13sp"
+            android:textStyle="normal"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:layout_marginBottom="2dp" />
+
+        <!-- Line 3: Snippet -->
+        <TextView
+            android:id="@+id/tv_item_snippet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nội dung trích đoạn của thư..."
+            android:textColor="#64748B"
+            android:textSize="12sp"
+            android:singleLine="true"
+            android:ellipsize="end" />
+
+    </LinearLayout>
+
+</LinearLayout>

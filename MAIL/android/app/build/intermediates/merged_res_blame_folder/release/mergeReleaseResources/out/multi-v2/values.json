@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.hieploi.mailnotifier.app-mergeReleaseResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "D:\\CODE\\MAIL\\android\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "3,2,10,9,5,4,7,6,8",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "104,55,662,598,268,206,435,361,523",
+                        "endColumns": "101,48,53,63,92,61,87,73,74",
+                        "endOffsets": "201,99,711,657,356,263,518,430,593"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,157,206,260,324,417,479,567,641",
+                        "endColumns": "101,48,53,63,92,61,87,73,74",
+                        "endOffsets": "152,201,255,319,412,474,562,636,711"
+                    }
+                }
+            ]
+        }
+    ]
+}

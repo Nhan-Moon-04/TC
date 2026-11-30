@@ -1,0 +1,7 @@
+com.hieploi.mailnotifier.app-pngs-0 D:\CODE\MAIL\android\app\build\generated\res\pngs\debug
+com.hieploi.mailnotifier.app-resValues-1 D:\CODE\MAIL\android\app\build\generated\res\resValues\debug
+com.hieploi.mailnotifier.app-packageDebugResources-2 D:\CODE\MAIL\android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.hieploi.mailnotifier.app-packageDebugResources-3 D:\CODE\MAIL\android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.hieploi.mailnotifier.app-debug-4 D:\CODE\MAIL\android\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.hieploi.mailnotifier.app-debug-5 D:\CODE\MAIL\android\app\src\debug\res
+com.hieploi.mailnotifier.app-main-6 D:\CODE\MAIL\android\app\src\main\res
